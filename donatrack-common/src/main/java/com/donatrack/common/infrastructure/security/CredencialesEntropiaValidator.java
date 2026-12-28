@@ -20,17 +20,17 @@ public class CredencialesEntropiaValidator {
 
   @Autowired private Environment environment;
 
-  @Value(
-      "${donatrack.internal-api-key:${INTERNAL_API_KEY:donatrack-internal-key-change-in-prod}}")
+  @Value("${INTERNAL_API_KEY:${donatrack.internal-api-key:donatrack-internal-key-change-in-prod}}")
   private String internalApiKey;
 
   @Value(
-      "${donatrack.jwt-secret:${JWT_SECRET:SuperSecretoDonaTrack2026ParaFirmaHS256DebeTenerAlMenos32Bytes!}}")
+      "${JWT_SECRET:${donatrack.jwt-secret:SuperSecretoDonaTrack2026ParaFirmaHS256DebeTenerAlMenos32Bytes!}}")
   private String jwtSecret;
 
   public CredencialesEntropiaValidator() {}
 
-  public CredencialesEntropiaValidator(Environment environment, String internalApiKey, String jwtSecret) {
+  public CredencialesEntropiaValidator(
+      Environment environment, String internalApiKey, String jwtSecret) {
     this.environment = environment;
     this.internalApiKey = internalApiKey;
     this.jwtSecret = jwtSecret;
@@ -41,29 +41,39 @@ public class CredencialesEntropiaValidator {
     boolean esProd =
         environment != null && Arrays.asList(environment.getActiveProfiles()).contains("prod");
 
+    String cleanInternalKey = internalApiKey != null ? internalApiKey.trim() : null;
+    String cleanJwtSecret = jwtSecret != null ? jwtSecret.trim() : null;
+
     if (esProd) {
-      if (internalApiKey == null
-          || internalApiKey.length() < 32
-          || DEFAULT_INTERNAL_KEY.equals(internalApiKey)) {
+      if (esClaveDebil(cleanInternalKey, DEFAULT_INTERNAL_KEY)) {
         throw new IllegalStateException(
-            "CRÍTICO: INTERNAL_API_KEY insegura en producción. Debe poseer al menos 32 caracteres y diferir del valor por defecto.");
+            "CRÍTICO: INTERNAL_API_KEY insegura en producción. Debe poseer al menos 32 caracteres"
+                + " con entropía suficiente y diferir del valor por defecto.");
       }
 
-      if (jwtSecret == null
-          || jwtSecret.length() < 32
-          || DEFAULT_JWT_SECRET.equals(jwtSecret)) {
+      if (esClaveDebil(cleanJwtSecret, DEFAULT_JWT_SECRET)) {
         throw new IllegalStateException(
-            "CRÍTICO: JWT_SECRET insegura en producción. Debe poseer al menos 32 caracteres y diferir del valor por defecto.");
+            "CRÍTICO: JWT_SECRET insegura en producción. Debe poseer al menos 32 caracteres con"
+                + " entropía suficiente y diferir del valor por defecto.");
       }
     } else {
-      if (DEFAULT_INTERNAL_KEY.equals(internalApiKey)) {
+      if (DEFAULT_INTERNAL_KEY.equals(cleanInternalKey)) {
         log.warn(
-            "ADVERTENCIA DE SEGURIDAD: INTERNAL_API_KEY utiliza la clave por defecto. Válido únicamente en entorno local/test.");
+            "ADVERTENCIA DE SEGURIDAD: INTERNAL_API_KEY utiliza la clave por defecto. Válido"
+                + " únicamente en entorno local/test.");
       }
-      if (DEFAULT_JWT_SECRET.equals(jwtSecret)) {
+      if (DEFAULT_JWT_SECRET.equals(cleanJwtSecret)) {
         log.warn(
-            "ADVERTENCIA DE SEGURIDAD: JWT_SECRET utiliza la clave por defecto. Válido únicamente en entorno local/test.");
+            "ADVERTENCIA DE SEGURIDAD: JWT_SECRET utiliza la clave por defecto. Válido únicamente"
+                + " en entorno local/test.");
       }
     }
+  }
+
+  private static boolean esClaveDebil(String valor, String valorPorDefecto) {
+    if (valor == null || valor.length() < 32 || valorPorDefecto.equals(valor)) {
+      return true;
+    }
+    return valor.chars().distinct().count() < 6;
   }
 }

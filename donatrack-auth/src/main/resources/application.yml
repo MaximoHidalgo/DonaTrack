@@ -24,7 +24,7 @@ spring:
     show-sql: false
     properties:
       hibernate:
-        default_schema: auth
+        default_schema: ${AUTH_DB_SCHEMA:auth}
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
 donatrack:
@@ -90,7 +90,7 @@ spring:
       ddl-auto: none
     properties:
       hibernate:
-        default_schema: public
+        default_schema: ${AUTH_DB_SCHEMA:public}
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
 donatrack:

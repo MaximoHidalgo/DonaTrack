@@ -41,9 +41,11 @@ public class DonacionGraphQLController {
       "${donatrack.jwt-secret:${JWT_SECRET:SuperSecretoDonaTrack2026ParaFirmaHS256DebeTenerAlMenos32Bytes!}}")
   private String jwtSecret = "SuperSecretoDonaTrack2026ParaFirmaHS256DebeTenerAlMenos32Bytes!";
 
-  @Value(
-      "${donatrack.internal-api-key:${INTERNAL_API_KEY:donatrack-internal-key-change-in-prod}}")
+  @Value("${donatrack.internal-api-key:${INTERNAL_API_KEY:donatrack-internal-key-change-in-prod}}")
   private String internalApiKey = "donatrack-internal-key-change-in-prod";
+
+  @Value("${donatrack.security.enabled:false}")
+  private boolean securityEnabled = false;
 
   @Autowired
   public DonacionGraphQLController(DonacionJpaRepository donacionJpaRepository) {
@@ -55,10 +57,20 @@ public class DonacionGraphQLController {
       HttpServletRequest request,
       String jwtSecret,
       String internalApiKey) {
+    this(donacionJpaRepository, request, jwtSecret, internalApiKey, false);
+  }
+
+  public DonacionGraphQLController(
+      DonacionJpaRepository donacionJpaRepository,
+      HttpServletRequest request,
+      String jwtSecret,
+      String internalApiKey,
+      boolean securityEnabled) {
     this.donacionJpaRepository = donacionJpaRepository;
     this.request = request;
     this.jwtSecret = jwtSecret;
     this.internalApiKey = internalApiKey;
+    this.securityEnabled = securityEnabled;
   }
 
   private HttpServletRequest resolveRequest() {
@@ -80,45 +92,49 @@ public class DonacionGraphQLController {
       @Argument Integer pagina,
       @Argument Integer tamanio) {
 
+    int tamanioSeguro = Math.min(Math.max(tamanio != null ? tamanio : 10, 1), 50);
+    int paginaSegura = Math.max(pagina != null ? pagina : 0, 0);
+
     HttpServletRequest req = resolveRequest();
     if (req != null) {
       boolean esAdminOInternal =
           JwtClaimsExtractor.esAdminOInternalService(req, internalApiKey, jwtSecret);
       if (!esAdminOInternal) {
-        Optional<UUID> callerUserIdOpt = JwtClaimsExtractor.extraerUserId(req, jwtSecret);
-        if (callerUserIdOpt.isPresent()) {
-          idDonante = callerUserIdOpt.get().toString();
+        Optional<UUID> callerIdOpt =
+            JwtClaimsExtractor.extraerPersonaId(req, jwtSecret)
+                .or(() -> JwtClaimsExtractor.extraerUserId(req, jwtSecret));
+        if (callerIdOpt.isPresent()) {
+          idDonante = callerIdOpt.get().toString();
+        } else if (securityEnabled || req.getHeader("Authorization") != null) {
+          return new DonacionPageGraphQLDTO(List.of(), 0, 0, paginaSegura);
         }
       }
     }
 
-    int tamanioSeguro = Math.min(Math.max(tamanio != null ? tamanio : 10, 1), 50);
-    int paginaSegura = Math.max(pagina != null ? pagina : 0, 0);
-
     UUID donanteUuid = null;
     if (idDonante != null && !idDonante.isBlank()) {
       try {
-        donanteUuid = UUID.fromString(idDonante);
-      } catch (IllegalArgumentException ignored) {
+        donanteUuid = UUID.fromString(idDonante.trim());
+      } catch (IllegalArgumentException e) {
+        return new DonacionPageGraphQLDTO(List.of(), 0, 0, paginaSegura);
       }
     }
 
     UUID catUuid = null;
     if (categoriaId != null && !categoriaId.isBlank()) {
       try {
-        catUuid = UUID.fromString(categoriaId);
-      } catch (IllegalArgumentException ignored) {
+        catUuid = UUID.fromString(categoriaId.trim());
+      } catch (IllegalArgumentException e) {
+        return new DonacionPageGraphQLDTO(List.of(), 0, 0, paginaSegura);
       }
     }
 
     Pageable pageable =
-        PageRequest.of(
-            paginaSegura, tamanioSeguro, Sort.by(Sort.Direction.DESC, "fechaCreacion"));
+        PageRequest.of(paginaSegura, tamanioSeguro, Sort.by(Sort.Direction.DESC, "fechaCreacion"));
     Page<DonacionEntity> page =
         donacionJpaRepository.buscarConFiltrosPaginados(estado, donanteUuid, catUuid, pageable);
 
-    List<DonacionGraphQLDTO> items =
-        page.getContent().stream().map(this::mapToGraphQLDTO).toList();
+    List<DonacionGraphQLDTO> items = page.getContent().stream().map(this::mapToGraphQLDTO).toList();
 
     return new DonacionPageGraphQLDTO(
         items, (int) page.getTotalElements(), page.getTotalPages(), page.getNumber());
@@ -146,18 +162,22 @@ public class DonacionGraphQLController {
 
   private void validarTitularidadDonacion(DonacionEntity entity) {
     HttpServletRequest req = resolveRequest();
-    if (req == null
-        || JwtClaimsExtractor.esAdminOInternalService(req, internalApiKey, jwtSecret)) {
+    if (req == null || JwtClaimsExtractor.esAdminOInternalService(req, internalApiKey, jwtSecret)) {
       return;
     }
 
     Optional<UUID> callerUserIdOpt = JwtClaimsExtractor.extraerUserId(req, jwtSecret);
-    if (callerUserIdOpt.isEmpty()) {
+    Optional<UUID> callerPersonaIdOpt = JwtClaimsExtractor.extraerPersonaId(req, jwtSecret);
+    if (callerUserIdOpt.isEmpty() && callerPersonaIdOpt.isEmpty()) {
+      if (securityEnabled || req.getHeader("Authorization") != null) {
+        throw new AccessDeniedException(
+            "Acceso denegado: token inválido o identidad de donante ausente");
+      }
       return;
     }
 
-    UUID callerUserId = callerUserIdOpt.get();
-    UUID callerPersonaId = JwtClaimsExtractor.extraerPersonaId(req, jwtSecret).orElse(callerUserId);
+    UUID callerUserId = callerUserIdOpt.orElseGet(callerPersonaIdOpt::get);
+    UUID callerPersonaId = callerPersonaIdOpt.orElse(callerUserId);
 
     var orig = entity.getDonacionOriginal();
     UUID donanteRolId =
@@ -193,29 +213,39 @@ public class DonacionGraphQLController {
       if (!esAdminOInternal) {
         Optional<UUID> callerUserIdOpt = JwtClaimsExtractor.extraerUserId(req, jwtSecret);
         Optional<UUID> callerPersonaIdOpt = JwtClaimsExtractor.extraerPersonaId(req, jwtSecret);
-        if (callerUserIdOpt.isPresent()) {
-          UUID callerUserId = callerUserIdOpt.get();
+        if (callerUserIdOpt.isEmpty() && callerPersonaIdOpt.isEmpty()) {
+          if (securityEnabled || req.getHeader("Authorization") != null) {
+            throw new AccessDeniedException(
+                "Acceso denegado: token inválido o identidad de donante ausente");
+          }
+        } else {
+          UUID callerUserId = callerUserIdOpt.orElseGet(callerPersonaIdOpt::get);
           UUID callerPersonaId = callerPersonaIdOpt.orElse(callerUserId);
           if (idDonante != null && !idDonante.isBlank()) {
             try {
               UUID requestedUuid = UUID.fromString(idDonante);
               if (!requestedUuid.equals(callerUserId) && !requestedUuid.equals(callerPersonaId)) {
                 throw new AccessDeniedException(
-                    "Acceso denegado: no posee permisos para consultar estadísticas de otro donante");
+                    "Acceso denegado: no posee permisos para consultar estadísticas de otro"
+                        + " donante");
+              }
+              if (requestedUuid.equals(callerUserId) && !callerPersonaId.equals(callerUserId)) {
+                idDonante = callerPersonaId.toString();
               }
             } catch (IllegalArgumentException e) {
               throw new AccessDeniedException(
                   "Acceso denegado: identificador de donante inválido o no autorizado");
             }
           } else {
-            idDonante = callerUserId.toString();
+            idDonante = callerPersonaId.toString();
           }
         }
       }
     }
 
     if (idDonante == null || idDonante.isBlank()) {
-      return new EstadisticasDonanteGraphQLDTO(UUID.fromString("00000000-0000-0000-0000-000000000000"), 0, 0);
+      return new EstadisticasDonanteGraphQLDTO(
+          UUID.fromString("00000000-0000-0000-0000-000000000000"), 0, 0);
     }
     try {
       UUID donanteUuid = UUID.fromString(idDonante);
@@ -224,7 +254,9 @@ public class DonacionGraphQLController {
       return new EstadisticasDonanteGraphQLDTO(donanteUuid, (int) total, (int) entregadas);
     } catch (IllegalArgumentException e) {
       return new EstadisticasDonanteGraphQLDTO(
-          UUID.nameUUIDFromBytes(idDonante.getBytes(java.nio.charset.StandardCharsets.UTF_8)), 0, 0);
+          UUID.nameUUIDFromBytes(idDonante.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+          0,
+          0);
     }
   }
 

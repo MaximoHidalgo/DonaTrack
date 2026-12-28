@@ -32,6 +32,27 @@ public class ApiClientsConfig {
     executor.setMaxPoolSize(16);
     executor.setQueueCapacity(100);
     executor.setThreadNamePrefix("dt-security-io-");
+    executor.setTaskDecorator(
+        runnable -> {
+          java.util.Map<String, String> mdcContext = org.slf4j.MDC.getCopyOfContextMap();
+          return () -> {
+            java.util.Map<String, String> previous = org.slf4j.MDC.getCopyOfContextMap();
+            if (mdcContext != null) {
+              org.slf4j.MDC.setContextMap(mdcContext);
+            } else {
+              org.slf4j.MDC.clear();
+            }
+            try {
+              runnable.run();
+            } finally {
+              if (previous != null) {
+                org.slf4j.MDC.setContextMap(previous);
+              } else {
+                org.slf4j.MDC.clear();
+              }
+            }
+          };
+        });
     executor.setRejectedExecutionHandler(
         new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
     executor.initialize();
