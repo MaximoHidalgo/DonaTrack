@@ -30,12 +30,18 @@ public class JwtService {
     if (secret == null || secret.isBlank()) {
       throw new IllegalArgumentException("donatrack.jwt-secret no puede estar vacío");
     }
+    byte[] keyBytes = secret.trim().getBytes(StandardCharsets.UTF_8);
+    if (keyBytes.length < 32) {
+      throw new IllegalArgumentException(
+          "donatrack.jwt-secret debe poseer al menos 32 bytes (256 bits) para firma HS256");
+    }
     if (ttlMinutes <= 0) {
       log.warn(
-          "Configuración inválida donatrack.jwt-ttl-minutes={}. Se aplicará el mínimo seguro de 1 minuto.",
+          "Configuración inválida donatrack.jwt-ttl-minutes={}. Se aplicará el mínimo seguro de 1"
+              + " minuto.",
           ttlMinutes);
     }
-    this.secretKey = secret.getBytes(StandardCharsets.UTF_8);
+    this.secretKey = keyBytes;
     this.ttlMinutes = Math.max(1L, ttlMinutes);
   }
 

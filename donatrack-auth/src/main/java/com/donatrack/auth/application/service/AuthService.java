@@ -84,19 +84,20 @@ public class AuthService {
 
     com.donatrack.auth.domain.entities.Rol rol = com.donatrack.auth.domain.entities.Rol.DONANTE;
     if (request.rol() != null && !request.rol().isBlank()) {
+      String rolNormalizado = request.rol().trim().toUpperCase(java.util.Locale.ROOT);
+      final com.donatrack.auth.domain.entities.Rol solicitado;
       try {
-        com.donatrack.auth.domain.entities.Rol solicitado =
-            com.donatrack.auth.domain.entities.Rol.valueOf(request.rol().trim().toUpperCase());
-        if (solicitado == com.donatrack.auth.domain.entities.Rol.ADMIN) {
-          throw new IllegalArgumentException(
-              "No está permitido registrarse directamente con rol ADMIN");
-        }
-        rol = solicitado;
+        solicitado = com.donatrack.auth.domain.entities.Rol.valueOf(rolNormalizado);
       } catch (IllegalArgumentException ex) {
-        if (ex.getMessage() != null && ex.getMessage().contains("rol ADMIN")) {
-          throw ex;
-        }
+        throw new IllegalArgumentException(
+            "Rol inválido para registro público: " + request.rol().trim());
       }
+      if (solicitado != com.donatrack.auth.domain.entities.Rol.DONANTE
+          && solicitado != com.donatrack.auth.domain.entities.Rol.BENEFICIARIA_PENDIENTE) {
+        throw new IllegalArgumentException(
+            "No está permitido registrarse directamente con rol " + solicitado.name());
+      }
+      rol = solicitado;
     }
 
     Usuario nuevo =
@@ -173,7 +174,17 @@ public class AuthService {
         usuario.getEmail());
   }
 
+  private static final int MAX_EXCHANGE_CODES = 10_000;
+
   public String generarCodigoIntercambio(Usuario usuario) {
+    if (exchangeCodes.size() >= MAX_EXCHANGE_CODES) {
+      limpiarCodigosExpirados();
+      if (exchangeCodes.size() >= MAX_EXCHANGE_CODES) {
+        exchangeCodes.entrySet().stream()
+            .min(java.util.Comparator.comparing(e -> e.getValue().expiresAt()))
+            .ifPresent(e -> exchangeCodes.remove(e.getKey()));
+      }
+    }
     String code = UUID.randomUUID().toString();
     exchangeCodes.put(code, new CodeEntry(usuario, Instant.now().plusSeconds(60)));
     return code;
@@ -197,13 +208,23 @@ public class AuthService {
   }
 
   public int limpiarCodigosExpirados(Instant referencia) {
-    int antes = exchangeCodes.size();
-    exchangeCodes.entrySet().removeIf(e -> e.getValue().expiresAt().isBefore(referencia));
-    int eliminados = antes - exchangeCodes.size();
-    if (eliminados > 0) {
-      log.debug("Desalojados {} códigos SSO expirados de memoria", eliminados);
+    java.util.concurrent.atomic.AtomicInteger eliminados =
+        new java.util.concurrent.atomic.AtomicInteger(0);
+    exchangeCodes
+        .entrySet()
+        .removeIf(
+            e -> {
+              if (e.getValue().expiresAt().isBefore(referencia)) {
+                eliminados.incrementAndGet();
+                return true;
+              }
+              return false;
+            });
+    int total = eliminados.get();
+    if (total > 0) {
+      log.debug("Desalojados {} códigos SSO expirados de memoria", total);
     }
-    return eliminados;
+    return total;
   }
 
   public int cantidadCodigosPendientes() {
@@ -211,11 +232,15 @@ public class AuthService {
   }
 
   public Usuario obtenerOCrearUsuarioSocial(String email, String nombre, String proveedor) {
+    if (email == null || email.isBlank()) {
+      throw new IllegalArgumentException("El correo del proveedor social es obligatorio");
+    }
+    String emailNormalizado = email.trim().toLowerCase(java.util.Locale.ROOT);
     return usuarioRepository
-        .findByEmail(email)
+        .findByEmail(emailNormalizado)
         .orElseGet(
             () -> {
-              String usernameBase = email.split("@")[0].toLowerCase().replaceAll("[^a-z0-9]", "");
+              String usernameBase = emailNormalizado.split("@")[0].replaceAll("[^a-z0-9]", "");
               if (usernameBase.isEmpty()) {
                 usernameBase = "usuario";
               }
@@ -228,8 +253,8 @@ public class AuthService {
                   Usuario.builder()
                       .username(username)
                       .password(passwordEncoder.encode(UUID.randomUUID().toString()))
-                      .nombre(nombre)
-                      .email(email)
+                      .nombre(nombre != null && !nombre.isBlank() ? nombre.trim() : username)
+                      .email(emailNormalizado)
                       .rol(com.donatrack.auth.domain.entities.Rol.DONANTE)
                       .proveedorOAuth(proveedor)
                       .personaId(UUID.randomUUID())
