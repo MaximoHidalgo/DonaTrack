@@ -76,7 +76,9 @@ public class IncentivoController {
           rankingMensualJpaRepository,
       com.donatrack.incentivos.infrastructure.adapters.out.persistence.repositories
               .PerfilDonanteJpaRepository
-          perfilDonanteJpaRepository) {
+          perfilDonanteJpaRepository,
+      @org.springframework.beans.factory.annotation.Autowired(required = false)
+          org.springframework.boot.web.client.RestTemplateBuilder restTemplateBuilder) {
     this.rankingMensualService = rankingMensualService;
     this.registrarActividadDonacionUseCase = registrarActividadDonacionUseCase;
     this.personaClient = personaClient;
@@ -84,13 +86,40 @@ public class IncentivoController {
     this.difusionPort = difusionPort;
     this.rankingMensualJpaRepository = rankingMensualJpaRepository;
     this.perfilDonanteJpaRepository = perfilDonanteJpaRepository;
-    this.restTemplate = new org.springframework.web.client.RestTemplate();
+    this.restTemplate =
+        restTemplateBuilder != null
+            ? restTemplateBuilder.build()
+            : new org.springframework.web.client.RestTemplate();
+  }
+
+  public IncentivoController(
+      RankingMensualService rankingMensualService,
+      RegistrarActividadDonacionUseCase registrarActividadDonacionUseCase,
+      com.donatrack.incentivos.infrastructure.adapters.out.client.PersonaClient personaClient,
+      PerfilDonanteRepository perfilDonanteRepository,
+      DifusionPort difusionPort,
+      com.donatrack.incentivos.infrastructure.adapters.out.persistence.repositories
+              .RankingMensualJpaRepository
+          rankingMensualJpaRepository,
+      com.donatrack.incentivos.infrastructure.adapters.out.persistence.repositories
+              .PerfilDonanteJpaRepository
+          perfilDonanteJpaRepository) {
+    this(
+        rankingMensualService,
+        registrarActividadDonacionUseCase,
+        personaClient,
+        perfilDonanteRepository,
+        difusionPort,
+        rankingMensualJpaRepository,
+        perfilDonanteJpaRepository,
+        null);
   }
 
   @Operation(
       summary = "Obtener métricas del donante",
       description =
-          "Devuelve las métricas de donación: historial, racha, bienes donados, organizaciones ayudadas y posición en el ranking")
+          "Devuelve las métricas de donación: historial, racha, bienes donados, organizaciones"
+              + " ayudadas y posición en el ranking")
   @ApiResponse(responseCode = "200", description = "Métricas del donante")
   @ApiResponse(
       responseCode = "400",
@@ -245,7 +274,8 @@ public class IncentivoController {
   @Operation(
       summary = "Publicar ranking mensual a canales de difusión (Discord vía n8n)",
       description =
-          "Calcula el Top 3 mensual y lo despacha al webhook de automatización de n8n para su difusión en Discord")
+          "Calcula el Top 3 mensual y lo despacha al webhook de automatización de n8n para su"
+              + " difusión en Discord")
   @ApiResponse(responseCode = "200", description = "Ranking publicado exitosamente")
   @ApiResponse(
       responseCode = "500",
@@ -278,8 +308,7 @@ public class IncentivoController {
             p -> {
               String nombreUsuario = p.getDonanteId().toString();
               try {
-                com.donatrack.incentivos.infrastructure.adapters.out.client.PersonaClient
-                        .PersonaDTO
+                com.donatrack.incentivos.infrastructure.adapters.out.client.PersonaClient.PersonaDTO
                     persona = personaClient.obtenerPersona(p.getDonanteId());
                 if (persona != null) {
                   if ("JURIDICA".equalsIgnoreCase(persona.tipo())
@@ -292,8 +321,7 @@ public class IncentivoController {
                     String completo = (n + " " + a).trim();
                     if (!completo.isEmpty()) {
                       nombreUsuario = completo;
-                    } else if (persona.razonSocial() != null
-                        && !persona.razonSocial().isBlank()) {
+                    } else if (persona.razonSocial() != null && !persona.razonSocial().isBlank()) {
                       nombreUsuario = persona.razonSocial();
                     }
                   }
@@ -476,7 +504,8 @@ public class IncentivoController {
   @Operation(
       summary = "Registrar actividad de donación exitosa",
       description =
-          "Registra una actividad de donación exitosa para un donante, actualizando sus métricas e insignias")
+          "Registra una actividad de donación exitosa para un donante, actualizando sus métricas e"
+              + " insignias")
   @ApiResponse(responseCode = "200", description = "Actividad registrada")
   @ApiResponse(
       responseCode = "400",

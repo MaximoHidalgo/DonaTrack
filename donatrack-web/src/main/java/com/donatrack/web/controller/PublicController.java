@@ -45,6 +45,9 @@ public class PublicController {
   private final com.donatrack.web.service.SolicitudOngService solicitudOngService;
   private final com.donatrack.web.gateway.DonacionesGateway donacionesGateway;
 
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private com.donatrack.web.gateway.ChatbotGateway chatbotGateway;
+
   @org.springframework.beans.factory.annotation.Value(
       "${donatrack.n8n-url:${N8N_URL:http://localhost:5678}}")
   private String n8nUrl = "http://localhost:5678";
@@ -202,7 +205,8 @@ public class PublicController {
                 if (compObj instanceof Map<?, ?> compMap) {
                   Map<String, Object> compSanitizado = new HashMap<>();
                   compMap.forEach((k, v) -> compSanitizado.put(String.valueOf(k), v));
-                  String defaultRemito = "https://nkqyubnzckxojsubyiuk.supabase.co/storage/v1/object/public/remitos/remito-placeholder.webp";
+                  String defaultRemito =
+                      "https://nkqyubnzckxojsubyiuk.supabase.co/storage/v1/object/public/remitos/remito-placeholder.webp";
                   if (compMap.get("fotos") instanceof List<?> fotosList) {
                     List<String> fotosSanitizadas = new ArrayList<>();
                     for (Object f : fotosList) {
@@ -269,52 +273,52 @@ public class PublicController {
 
     String svg =
         """
-        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380">
-          <defs>
-            <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%%" stop-color="#166534"/>
-              <stop offset="100%%" stop-color="#15803d"/>
-            </linearGradient>
-            <filter id="shadow" x="-5%%" y="-5%%" width="110%%" height="110%%">
-              <feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.10"/>
-            </filter>
-          </defs>
-          <rect x="15" y="15" width="570" height="350" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" filter="url(#shadow)"/>
-          <rect x="15" y="15" width="570" height="64" rx="14" fill="url(#headerGrad)"/>
-          <rect x="15" y="60" width="570" height="19" fill="url(#headerGrad)"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380">
+  <defs>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%%" stop-color="#166534"/>
+      <stop offset="100%%" stop-color="#15803d"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%%" y="-5%%" width="110%%" height="110%%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect x="15" y="15" width="570" height="350" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="15" y="15" width="570" height="64" rx="14" fill="url(#headerGrad)"/>
+  <rect x="15" y="60" width="570" height="19" fill="url(#headerGrad)"/>
 
-          <text x="36" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="800" fill="#ffffff">DonaTrack • Comprobante Digital de Entrega</text>
-          <text x="560" y="52" font-family="monospace" font-size="14" font-weight="bold" fill="#bbf7d0" text-anchor="end">CERTIFICADO #%s</text>
+  <text x="36" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="800" fill="#ffffff">DonaTrack • Comprobante Digital de Entrega</text>
+  <text x="560" y="52" font-family="monospace" font-size="14" font-weight="bold" fill="#bbf7d0" text-anchor="end">CERTIFICADO #%s</text>
 
-          <rect x="36" y="98" width="168" height="26" rx="13" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
-          <circle cx="50" cy="111" r="5" fill="#16a34a"/>
-          <text x="64" y="115" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#15803d">ENTREGA VERIFICADA</text>
+  <rect x="36" y="98" width="168" height="26" rx="13" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <circle cx="50" cy="111" r="5" fill="#16a34a"/>
+  <text x="64" y="115" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#15803d">ENTREGA VERIFICADA</text>
 
-          <text x="36" y="152" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b" font-weight="700">DESTINO ASIGNADO</text>
-          <text x="36" y="174" font-family="-apple-system, sans-serif" font-size="15" fill="#0f172a" font-weight="700">Comedor Solidario / Organización Verificada</text>
-          <text x="36" y="194" font-family="-apple-system, sans-serif" font-size="13" fill="#475569">Recepción en sede con acta digital conforme</text>
+  <text x="36" y="152" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b" font-weight="700">DESTINO ASIGNADO</text>
+  <text x="36" y="174" font-family="-apple-system, sans-serif" font-size="15" fill="#0f172a" font-weight="700">Comedor Solidario / Organización Verificada</text>
+  <text x="36" y="194" font-family="-apple-system, sans-serif" font-size="13" fill="#475569">Recepción en sede con acta digital conforme</text>
 
-          <text x="320" y="152" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b" font-weight="700">UNIDAD LOGÍSTICA</text>
-          <text x="320" y="174" font-family="-apple-system, sans-serif" font-size="15" fill="#0f172a" font-weight="700">Flota DonaTrack Auditada</text>
-          <text x="320" y="194" font-family="-apple-system, sans-serif" font-size="13" fill="#475569">Móvil de traslado certificado</text>
+  <text x="320" y="152" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b" font-weight="700">UNIDAD LOGÍSTICA</text>
+  <text x="320" y="174" font-family="-apple-system, sans-serif" font-size="15" fill="#0f172a" font-weight="700">Flota DonaTrack Auditada</text>
+  <text x="320" y="194" font-family="-apple-system, sans-serif" font-size="13" fill="#475569">Móvil de traslado certificado</text>
 
-          <line x1="36" y1="216" x2="560" y2="216" stroke="#f1f5f9" stroke-width="2"/>
+  <line x1="36" y1="216" x2="560" y2="216" stroke="#f1f5f9" stroke-width="2"/>
 
-          <text x="36" y="244" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b" font-weight="700">CARGA &amp; ALIMENTOS</text>
-          <text x="36" y="266" font-family="-apple-system, sans-serif" font-size="14" fill="#0f172a">Bienes de primera necesidad y asistencia alimentaria directa</text>
+  <text x="36" y="244" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b" font-weight="700">CARGA &amp; ALIMENTOS</text>
+  <text x="36" y="266" font-family="-apple-system, sans-serif" font-size="14" fill="#0f172a">Bienes de primera necesidad y asistencia alimentaria directa</text>
 
-          <text x="36" y="308" font-family="monospace" font-size="10" fill="#94a3b8">HASH DE AUDITORÍA: d7a8f102e89c34b6701a52fe901c3d4e8b21a76c</text>
-          <text x="36" y="326" font-family="-apple-system, sans-serif" font-size="11" fill="#166534" font-weight="600">&#x2713; Firma digital registrada al pie del camión por receptor institucional</text>
-          <text x="36" y="346" font-family="-apple-system, sans-serif" font-size="10" fill="#94a3b8">DonaTrack Civic Logistics Network • Trazabilidad 100%% sin intermediarios</text>
+  <text x="36" y="308" font-family="monospace" font-size="10" fill="#94a3b8">HASH DE AUDITORÍA: d7a8f102e89c34b6701a52fe901c3d4e8b21a76c</text>
+  <text x="36" y="326" font-family="-apple-system, sans-serif" font-size="11" fill="#166534" font-weight="600">&#x2713; Firma digital registrada al pie del camión por receptor institucional</text>
+  <text x="36" y="346" font-family="-apple-system, sans-serif" font-size="10" fill="#94a3b8">DonaTrack Civic Logistics Network • Trazabilidad 100%% sin intermediarios</text>
 
-          <rect x="470" y="234" width="90" height="90" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-          <rect x="480" y="244" width="22" height="22" fill="#0f172a"/>
-          <rect x="528" y="244" width="22" height="22" fill="#0f172a"/>
-          <rect x="480" y="292" width="22" height="22" fill="#0f172a"/>
-          <rect x="508" y="272" width="14" height="14" fill="#166534"/>
-          <text x="515" y="338" font-family="monospace" font-size="8" fill="#64748b" text-anchor="middle">QR FIRMADO</text>
-        </svg>
-        """
+  <rect x="470" y="234" width="90" height="90" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="480" y="244" width="22" height="22" fill="#0f172a"/>
+  <rect x="528" y="244" width="22" height="22" fill="#0f172a"/>
+  <rect x="480" y="292" width="22" height="22" fill="#0f172a"/>
+  <rect x="508" y="272" width="14" height="14" fill="#166534"/>
+  <text x="515" y="338" font-family="monospace" font-size="8" fill="#64748b" text-anchor="middle">QR FIRMADO</text>
+</svg>
+"""
             .formatted(cleanCode);
     return ResponseEntity.ok().header("Content-Type", "image/svg+xml;charset=UTF-8").body(svg);
   }
@@ -458,52 +462,124 @@ public class PublicController {
     return List.of(
         Map.of(
             "id", "furor-gta-vi-campana-solidaria-consolas-y-videojuegos",
-            "titulo", "Furor por el estreno de GTA VI: habilitamos la recepción solidaria de consolas, periféricos y videojuegos",
+            "titulo",
+                "Furor por el estreno de GTA VI: habilitamos la recepción solidaria de consolas,"
+                    + " periféricos y videojuegos",
             "fecha", "noviembre 19, 2026",
             "fechaCorta", "19/11/2026",
             "categoria", "Campañas",
             "imagen", "/img/nov-campana-gamer-gta6.jpg",
-            "resumen", "Con el lanzamiento más esperado de la década y el recambio masivo de hardware en la comunidad gamer, abrimos una campaña especial para donar consolas de generaciones anteriores, joysticks y juegos físicos destinados a hogares convivenciales y centros juveniles...",
-            "parrafosIntro", List.of(
-                "El estreno mundial de Grand Theft Auto VI revolucionó hoy las redes sociales y disparó una ola histórica de actualización de consolas, placas de video y pantallas en todo el país. Frente a ese entusiasmo colectivo, desde DonaTrack lanzamos una campaña semanal especial para transformar ese recambio tecnológico en inclusión recreativa.",
-                "Bajo la categoría de Juguetes y Recreación, durante esta semana recibimos consolas de generaciones anteriores (PS4, Xbox One, Nintendo Switch), joysticks funcionales, auriculares, monitores y videojuegos físicos para equipar salas de encuentro en centros juveniles, hogares convivenciales y puntos digitales barriales."),
-            "secciones", List.of(
-                Map.of(
-                    "subtitulo", "De tu setup anterior a un espacio juvenil",
-                    "parrafos", List.of(
-                        "Cada equipo que queda guardado tras dar el salto a la nueva generación rumbo a Vice City puede convertirse en una herramienta real de integración y juego compartido para adolescentes que asisten a centros comunitarios después del horario escolar.",
-                        "Nuestro equipo de recepción verifica el estado básico de cables y mandos antes de asignarlos mediante matchmaking a organizaciones con talleres juveniles o espacios lúdicos declarados en su perfil de necesidades.")),
-                Map.of(
-                    "subtitulo", "Criterios de asignación responsables",
-                    "parrafos", List.of(
-                        "Para los hogares de niños y espacios infantiles priorizamos la entrega de títulos deportivos, cooperativos, de aventuras y clasificación ATP, mientras que las consolas y monitores se distribuyen con acta digital y remito trazable igual que cualquier otro bien material.",
-                        "Si esta semana renovaste tu equipo por el estreno más esperado del año, podés registrar tu donación desde el Portal Donante y seguir su recorrido hasta la entidad receptora.")))),
+            "resumen",
+                "Con el lanzamiento más esperado de la década y el recambio masivo de hardware en"
+                    + " la comunidad gamer, abrimos una campaña especial para donar consolas de"
+                    + " generaciones anteriores, joysticks y juegos físicos destinados a hogares"
+                    + " convivenciales y centros juveniles...",
+            "parrafosIntro",
+                List.of(
+                    "El estreno mundial de Grand Theft Auto VI revolucionó hoy las redes sociales y"
+                        + " disparó una ola histórica de actualización de consolas, placas de video"
+                        + " y pantallas en todo el país. Frente a ese entusiasmo colectivo, desde"
+                        + " DonaTrack lanzamos una campaña semanal especial para transformar ese"
+                        + " recambio tecnológico en inclusión recreativa.",
+                    "Bajo la categoría de Juguetes y Recreación, durante esta semana recibimos"
+                        + " consolas de generaciones anteriores (PS4, Xbox One, Nintendo Switch),"
+                        + " joysticks funcionales, auriculares, monitores y videojuegos físicos"
+                        + " para equipar salas de encuentro en centros juveniles, hogares"
+                        + " convivenciales y puntos digitales barriales."),
+            "secciones",
+                List.of(
+                    Map.of(
+                        "subtitulo",
+                        "De tu setup anterior a un espacio juvenil",
+                        "parrafos",
+                        List.of(
+                            "Cada equipo que queda guardado tras dar el salto a la nueva generación"
+                                + " rumbo a Vice City puede convertirse en una herramienta real de"
+                                + " integración y juego compartido para adolescentes que asisten a"
+                                + " centros comunitarios después del horario escolar.",
+                            "Nuestro equipo de recepción verifica el estado básico de cables y"
+                                + " mandos antes de asignarlos mediante matchmaking a"
+                                + " organizaciones con talleres juveniles o espacios lúdicos"
+                                + " declarados en su perfil de necesidades.")),
+                    Map.of(
+                        "subtitulo",
+                        "Criterios de asignación responsables",
+                        "parrafos",
+                        List.of(
+                            "Para los hogares de niños y espacios infantiles priorizamos la entrega"
+                                + " de títulos deportivos, cooperativos, de aventuras y"
+                                + " clasificación ATP, mientras que las consolas y monitores se"
+                                + " distribuyen con acta digital y remito trazable igual que"
+                                + " cualquier otro bien material.",
+                            "Si esta semana renovaste tu equipo por el estreno más esperado del"
+                                + " año, podés registrar tu donación desde el Portal Donante y"
+                                + " seguir su recorrido hasta la entidad receptora.")))),
         Map.of(
             "id", "x-jornada-mundial-de-los-pobres",
-            "titulo", "X Jornada Mundial de los Pobres: una invitación a ser refugio y construir comunidad",
+            "titulo",
+                "X Jornada Mundial de los Pobres: una invitación a ser refugio y construir"
+                    + " comunidad",
             "fecha", "noviembre 15, 2026",
             "fechaCorta", "15/11/2026",
             "categoria", "Comunidad",
             "imagen", "/img/nov-jornada-pobres.jpg",
-            "resumen", "El domingo 15 de noviembre se celebra la décima edición de la Jornada Mundial con acciones concretas en comedores y centros comunitarios...",
-            "parrafosIntro", List.of(
-                "El domingo 15 de noviembre se celebra la décima edición de la Jornada Mundial de los Pobres bajo el lema «El Señor es el refugio de los pobres». La convocatoria renueva el llamado a vivir una solidaridad concreta, que se traduzca en cercanía y compromiso en cada barrio.",
-                "¿Qué significa ser refugio para quienes más lo necesitan? No se trata solamente de responder a una necesidad urgente, sino de construir comunidades capaces de recibir, escuchar y acompañar; espacios donde cada persona sea reconocida en su dignidad y encuentre oportunidades para desarrollar sus proyectos de vida.",
-                "La Jornada invita a mirar de cerca las distintas formas que adopta la vulnerabilidad. A la falta de recursos materiales se suman, muchas veces, la soledad, la exclusión y las dificultades para acceder a derechos y oportunidades. Por eso, también interpela a revisar los vínculos que construimos en nuestras redes locales.",
-                "Desde su primera edición, esta fecha convoca a instituciones educativas, organizaciones barriales, voluntarios y donantes particulares a poner a las personas en situación de pobreza en el centro de la acción comunitaria."),
-            "secciones", List.of(
-                Map.of(
-                    "subtitulo", "Una solidaridad que se hace compromiso",
-                    "parrafos", List.of(
-                        "Este llamado adquiere un significado particular a partir de las redes solidarias que articulan en todo el país entre centros de recepción, flotas voluntarias y comedores comunitarios.",
-                        "Cada aporte registrado —desde alimentos no perecederos hasta indumentaria y kits educativos— refleja la convicción de que nadie debe quedar afuera y de que compartir los recursos disponibles multiplica las oportunidades de quienes atraviesan momentos difíciles.",
-                        "El protagonismo de jóvenes y familias que se suman al voluntariado logístico fortalece una cultura del encuentro frente al individualismo.")),
-                Map.of(
-                    "subtitulo", "Redes federales y promoción humana",
-                    "parrafos", List.of(
-                        "A lo largo de todo el país, miles de personas y organizaciones sostienen una labor compartida especialmente en los territorios donde la vulnerabilidad requiere respuestas colectivas.",
-                        "Con herramientas digitales abiertas y seguimiento por remito en destino, DonaTrack acompaña a espacios comunitarios de distintas provincias para ampliar su alcance y fortalecer capacidades.",
-                        "En sintonía con la X Jornada Mundial de los Pobres, renovamos la invitación a toda la sociedad a ser parte activa de este camino, porque la esperanza se alienta con hechos concretos.")))),
+            "resumen",
+                "El domingo 15 de noviembre se celebra la décima edición de la Jornada Mundial con"
+                    + " acciones concretas en comedores y centros comunitarios...",
+            "parrafosIntro",
+                List.of(
+                    "El domingo 15 de noviembre se celebra la décima edición de la Jornada Mundial"
+                        + " de los Pobres bajo el lema «El Señor es el refugio de los pobres». La"
+                        + " convocatoria renueva el llamado a vivir una solidaridad concreta, que"
+                        + " se traduzca en cercanía y compromiso en cada barrio.",
+                    "¿Qué significa ser refugio para quienes más lo necesitan? No se trata"
+                        + " solamente de responder a una necesidad urgente, sino de construir"
+                        + " comunidades capaces de recibir, escuchar y acompañar; espacios donde"
+                        + " cada persona sea reconocida en su dignidad y encuentre oportunidades"
+                        + " para desarrollar sus proyectos de vida.",
+                    "La Jornada invita a mirar de cerca las distintas formas que adopta la"
+                        + " vulnerabilidad. A la falta de recursos materiales se suman, muchas"
+                        + " veces, la soledad, la exclusión y las dificultades para acceder a"
+                        + " derechos y oportunidades. Por eso, también interpela a revisar los"
+                        + " vínculos que construimos en nuestras redes locales.",
+                    "Desde su primera edición, esta fecha convoca a instituciones educativas,"
+                        + " organizaciones barriales, voluntarios y donantes particulares a poner a"
+                        + " las personas en situación de pobreza en el centro de la acción"
+                        + " comunitaria."),
+            "secciones",
+                List.of(
+                    Map.of(
+                        "subtitulo",
+                        "Una solidaridad que se hace compromiso",
+                        "parrafos",
+                        List.of(
+                            "Este llamado adquiere un significado particular a partir de las redes"
+                                + " solidarias que articulan en todo el país entre centros de"
+                                + " recepción, flotas voluntarias y comedores comunitarios.",
+                            "Cada aporte registrado —desde alimentos no perecederos hasta"
+                                + " indumentaria y kits educativos— refleja la convicción de que"
+                                + " nadie debe quedar afuera y de que compartir los recursos"
+                                + " disponibles multiplica las oportunidades de quienes atraviesan"
+                                + " momentos difíciles.",
+                            "El protagonismo de jóvenes y familias que se suman al voluntariado"
+                                + " logístico fortalece una cultura del encuentro frente al"
+                                + " individualismo.")),
+                    Map.of(
+                        "subtitulo",
+                        "Redes federales y promoción humana",
+                        "parrafos",
+                        List.of(
+                            "A lo largo de todo el país, miles de personas y organizaciones"
+                                + " sostienen una labor compartida especialmente en los territorios"
+                                + " donde la vulnerabilidad requiere respuestas colectivas.",
+                            "Con herramientas digitales abiertas y seguimiento por remito en"
+                                + " destino, DonaTrack acompaña a espacios comunitarios de"
+                                + " distintas provincias para ampliar su alcance y fortalecer"
+                                + " capacidades.",
+                            "En sintonía con la X Jornada Mundial de los Pobres, renovamos la"
+                                + " invitación a toda la sociedad a ser parte activa de este"
+                                + " camino, porque la esperanza se alienta con hechos"
+                                + " concretos.")))),
         Map.of(
             "id", "compromiso-solidario-y-esperanza-en-comunidad",
             "titulo", "Compromiso solidario: la cercanía que transforma la asistencia en encuentro",
@@ -511,33 +587,62 @@ public class PublicController {
             "fechaCorta", "11/11/2026",
             "categoria", "Comunidad",
             "imagen", "/img/nov-visita-pastoral.jpg",
-            "resumen", "El trabajo articulado entre donantes, equipos territoriales y centros comunitarios dejó una huella profunda en cientos de familias asistidas...",
-            "parrafosIntro", List.of(
-                "Las jornadas recientes de movilización social mostraron cómo la solidaridad organizada puede dar respuestas rápidas sin perder la calidez humana en cada entrega.",
-                "Más allá de los bienes materiales trasladados, referentes barriales y donantes destacaron el valor de generar lazos estables entre quienes ofrecen ayuda y quienes sostienen los comedores día a día."),
-            "secciones", List.of(
-                Map.of(
-                    "subtitulo", "Del aporte puntual al acompañamiento sostenido",
-                    "parrafos", List.of(
-                        "A través de campañas segmentadas por necesidad real, las entidades beneficiarias reciben exactamente aquello que precisan para sus familias: alimentos secos, abrigo por talles y útiles escolares.",
-                        "Cada entrega confirmada fotográficamente refuerza la confianza de los donantes y consolida una red solidaria previsible durante todo el año.")))),
+            "resumen",
+                "El trabajo articulado entre donantes, equipos territoriales y centros comunitarios"
+                    + " dejó una huella profunda en cientos de familias asistidas...",
+            "parrafosIntro",
+                List.of(
+                    "Las jornadas recientes de movilización social mostraron cómo la solidaridad"
+                        + " organizada puede dar respuestas rápidas sin perder la calidez humana en"
+                        + " cada entrega.",
+                    "Más allá de los bienes materiales trasladados, referentes barriales y donantes"
+                        + " destacaron el valor de generar lazos estables entre quienes ofrecen"
+                        + " ayuda y quienes sostienen los comedores día a día."),
+            "secciones",
+                List.of(
+                    Map.of(
+                        "subtitulo",
+                        "Del aporte puntual al acompañamiento sostenido",
+                        "parrafos",
+                        List.of(
+                            "A través de campañas segmentadas por necesidad real, las entidades"
+                                + " beneficiarias reciben exactamente aquello que precisan para sus"
+                                + " familias: alimentos secos, abrigo por talles y útiles"
+                                + " escolares.",
+                            "Cada entrega confirmada fotográficamente refuerza la confianza de los"
+                                + " donantes y consolida una red solidaria previsible durante todo"
+                                + " el año.")))),
         Map.of(
             "id", "voluntariado-juvenil-y-nuevos-espacios-de-ayuda",
-            "titulo", "Convocatoria abierta al voluntariado y a nuevos espacios de ayuda en todo el país",
+            "titulo",
+                "Convocatoria abierta al voluntariado y a nuevos espacios de ayuda en todo el país",
             "fecha", "octubre 29, 2026",
             "fechaCorta", "29/10/2026",
             "categoria", "Campañas",
             "imagen", "/img/nov-bienvenida-comunidad.jpg",
-            "resumen", "Convocamos a nuevas organizaciones barriales, merenderos y voluntarios logísticos a sumarse a la red de trazabilidad abierta...",
-            "parrafosIntro", List.of(
-                "Con el crecimiento sostenido de campañas en AMBA, Córdoba, Mendoza y el Litoral, abrimos una nueva etapa de inscripción para organizaciones comunitarias y voluntarios de transporte.",
-                "El objetivo es acercar centros de recepción a cada barrio y reducir los tiempos entre el ingreso de donaciones y su llegada efectiva a destino."),
-            "secciones", List.of(
-                Map.of(
-                    "subtitulo", "Cómo participar desde tu ciudad",
-                    "parrafos", List.of(
-                        "Las instituciones con personería verificable pueden postularse desde el portal público especificando sus necesidades prioritarias, días de recepción y capacidad de almacenamiento.",
-                        "Quienes deseen colaborar con traslados o clasificación pueden sumarse a los equipos regionales coordinados en cada nodo.")))),
+            "resumen",
+                "Convocamos a nuevas organizaciones barriales, merenderos y voluntarios logísticos"
+                    + " a sumarse a la red de trazabilidad abierta...",
+            "parrafosIntro",
+                List.of(
+                    "Con el crecimiento sostenido de campañas en AMBA, Córdoba, Mendoza y el"
+                        + " Litoral, abrimos una nueva etapa de inscripción para organizaciones"
+                        + " comunitarias y voluntarios de transporte.",
+                    "El objetivo es acercar centros de recepción a cada barrio y reducir los"
+                        + " tiempos entre el ingreso de donaciones y su llegada efectiva a"
+                        + " destino."),
+            "secciones",
+                List.of(
+                    Map.of(
+                        "subtitulo",
+                        "Cómo participar desde tu ciudad",
+                        "parrafos",
+                        List.of(
+                            "Las instituciones con personería verificable pueden postularse desde"
+                                + " el portal público especificando sus necesidades prioritarias,"
+                                + " días de recepción y capacidad de almacenamiento.",
+                            "Quienes deseen colaborar con traslados o clasificación pueden sumarse"
+                                + " a los equipos regionales coordinados en cada nodo.")))),
         Map.of(
             "id", "semana-social-construyendo-puentes-hacia-el-bien-comun",
             "titulo", "Semana Social 2026: construyendo puentes hacia el bien común",
@@ -545,16 +650,30 @@ public class PublicController {
             "fechaCorta", "11/09/2026",
             "categoria", "Institucional",
             "imagen", "/img/nov-semana-social.jpg",
-            "resumen", "Con el espíritu de fortalecer el diálogo multisectorial, compartimos experiencias sobre innovación social, trazabilidad y equidad alimentaria...",
-            "parrafosIntro", List.of(
-                "Durante las jornadas de la Semana Social 2026, referentes de organizaciones civiles, universidades y municipios analizaron estrategias para mejorar la distribución de recursos esenciales.",
-                "En ese espacio se presentó el modelo de matchmaking equilibrado que evita la concentración de envíos en unos pocos centros y prioriza zonas con mayores carencias declaradas."),
-            "secciones", List.of(
-                Map.of(
-                    "subtitulo", "Tecnología cívica al servicio de las comunidades",
-                    "parrafos", List.of(
-                        "La digitalización de remitos y la verificación en tiempo real permiten detectar cuellos de botella logísticos y optimizar rutas urbanas y rurales.",
-                        "El encuentro concluyó con el compromiso conjunto de impulsar estándares abiertos de rendición de cuentas en toda la economía social.")))),
+            "resumen",
+                "Con el espíritu de fortalecer el diálogo multisectorial, compartimos experiencias"
+                    + " sobre innovación social, trazabilidad y equidad alimentaria...",
+            "parrafosIntro",
+                List.of(
+                    "Durante las jornadas de la Semana Social 2026, referentes de organizaciones"
+                        + " civiles, universidades y municipios analizaron estrategias para mejorar"
+                        + " la distribución de recursos esenciales.",
+                    "En ese espacio se presentó el modelo de matchmaking equilibrado que evita la"
+                        + " concentración de envíos en unos pocos centros y prioriza zonas con"
+                        + " mayores carencias declaradas."),
+            "secciones",
+                List.of(
+                    Map.of(
+                        "subtitulo",
+                        "Tecnología cívica al servicio de las comunidades",
+                        "parrafos",
+                        List.of(
+                            "La digitalización de remitos y la verificación en tiempo real permiten"
+                                + " detectar cuellos de botella logísticos y optimizar rutas"
+                                + " urbanas y rurales.",
+                            "El encuentro concluyó con el compromiso conjunto de impulsar"
+                                + " estándares abiertos de rendición de cuentas en toda la economía"
+                                + " social.")))),
         Map.of(
             "id", "rutas-solidarias-flotas-colaborativas-para-llegar-mas-lejos",
             "titulo", "Rutas solidarias: articulación logística para llegar a más comunidades",
@@ -562,16 +681,29 @@ public class PublicController {
             "fechaCorta", "24/07/2026",
             "categoria", "Logística",
             "imagen", "/img/nov-rutas-solidaridad.jpg",
-            "resumen", "Nuevos acuerdos de movilidad colaborativa amplían la cobertura de repartos solidarios hacia localidades alejadas de los grandes centros urbanos...",
-            "parrafosIntro", List.of(
-                "El transporte suele ser uno de los mayores desafíos para que las donaciones acumuladas en centros urbanos lleguen a barrios periféricos y localidades del interior.",
-                "Mediante convenios con flotas colaborativas y vehículos habilitados, se incorporaron corredores periódicos con hoja de ruta digital y confirmación en sede."),
-            "secciones", List.of(
-                Map.of(
-                    "subtitulo", "Trazabilidad completa en cada kilómetro",
-                    "parrafos", List.of(
-                        "Cada despacho asignado genera un código de seguimiento público que permite a los donantes y organizaciones visualizar las etapas de preparación, tránsito y recepción.",
-                        "De este modo, se agilizan las descargas y se garantiza que cada bulto llegue intacto a quienes lo necesitan.")))),
+            "resumen",
+                "Nuevos acuerdos de movilidad colaborativa amplían la cobertura de repartos"
+                    + " solidarios hacia localidades alejadas de los grandes centros urbanos...",
+            "parrafosIntro",
+                List.of(
+                    "El transporte suele ser uno de los mayores desafíos para que las donaciones"
+                        + " acumuladas en centros urbanos lleguen a barrios periféricos y"
+                        + " localidades del interior.",
+                    "Mediante convenios con flotas colaborativas y vehículos habilitados, se"
+                        + " incorporaron corredores periódicos con hoja de ruta digital y"
+                        + " confirmación en sede."),
+            "secciones",
+                List.of(
+                    Map.of(
+                        "subtitulo",
+                        "Trazabilidad completa en cada kilómetro",
+                        "parrafos",
+                        List.of(
+                            "Cada despacho asignado genera un código de seguimiento público que"
+                                + " permite a los donantes y organizaciones visualizar las etapas"
+                                + " de preparación, tránsito y recepción.",
+                            "De este modo, se agilizan las descargas y se garantiza que cada bulto"
+                                + " llegue intacto a quienes lo necesitan.")))),
         Map.of(
             "id", "rendicion-anual-y-transparencia-trazable-en-cada-entrega",
             "titulo", "Rendición y transparencia: cómo verificamos cada aporte de principio a fin",
@@ -579,16 +711,29 @@ public class PublicController {
             "fechaCorta", "19/05/2026",
             "categoria", "Institucional",
             "imagen", "/img/nov-rendicion-donaciones.jpg",
-            "resumen", "Publicamos los lineamientos actualizados de auditoría abierta, control bromatológico y confirmación fotográfica al pie del camión...",
-            "parrafosIntro", List.of(
-                "La confianza de quienes donan se sostiene con información clara, verificable y accesible en cualquier momento.",
-                "Nuestro protocolo de auditoría abierta conecta el registro inicial en el centro de recepción con la firma y foto de entrega cargada por la entidad beneficiaria."),
-            "secciones", List.of(
-                Map.of(
-                    "subtitulo", "Indicadores abiertos para toda la comunidad",
-                    "parrafos", List.of(
-                        "El tablero público permite consultar remitos validados, volúmenes distribuidos por categoría y tiempos promedio de llegada a destino.",
-                        "Esta trazabilidad sin intermediarios fortalece tanto a las donaciones individuales como a las alianzas responsables con pymes y universidades.")))),
+            "resumen",
+                "Publicamos los lineamientos actualizados de auditoría abierta, control"
+                    + " bromatológico y confirmación fotográfica al pie del camión...",
+            "parrafosIntro",
+                List.of(
+                    "La confianza de quienes donan se sostiene con información clara, verificable y"
+                        + " accesible en cualquier momento.",
+                    "Nuestro protocolo de auditoría abierta conecta el registro inicial en el"
+                        + " centro de recepción con la firma y foto de entrega cargada por la"
+                        + " entidad beneficiaria."),
+            "secciones",
+                List.of(
+                    Map.of(
+                        "subtitulo",
+                        "Indicadores abiertos para toda la comunidad",
+                        "parrafos",
+                        List.of(
+                            "El tablero público permite consultar remitos validados, volúmenes"
+                                + " distribuidos por categoría y tiempos promedio de llegada a"
+                                + " destino.",
+                            "Esta trazabilidad sin intermediarios fortalece tanto a las donaciones"
+                                + " individuales como a las alianzas responsables con pymes y"
+                                + " universidades.")))),
         Map.of(
             "id", "mesas-de-dialogo-sobre-alimentacion-y-habitat-comunitario",
             "titulo", "Mesas de diálogo sobre alimentación, educación y hábitat comunitario",
@@ -596,50 +741,94 @@ public class PublicController {
             "fechaCorta", "08/05/2026",
             "categoria", "Educación",
             "imagen", "/img/nov-dialogo-habitat.jpg",
-            "resumen", "Equipos técnicos, docentes y coordinadores de centros educativos compartieron diagnósticos y propuestas para sostener trayectorias barriales...",
-            "parrafosIntro", List.of(
-                "Representantes de centros de apoyo escolar, comedores e institutos de formación mantuvieron una serie de encuentros regionales para alinear prioridades de cara al segundo semestre.",
-                "El eje central estuvo puesto en combinar la asistencia alimentaria urgente con equipamiento educativo y mejora de los espacios físicos donde estudian niños y adolescentes."),
-            "secciones", List.of(
-                Map.of(
-                    "subtitulo", "Prioridades relevadas en territorio",
-                    "parrafos", List.of(
-                        "Entre las demandas más urgentes surgieron kits escolares completos, mobiliario restaurado, estanterías para despensas comunitarias e insumos de higiene.",
-                        "A partir de estos relevamientos, la plataforma actualiza periódicamente las campañas activas para orientar mejor cada aporte.")))),
+            "resumen",
+                "Equipos técnicos, docentes y coordinadores de centros educativos compartieron"
+                    + " diagnósticos y propuestas para sostener trayectorias barriales...",
+            "parrafosIntro",
+                List.of(
+                    "Representantes de centros de apoyo escolar, comedores e institutos de"
+                        + " formación mantuvieron una serie de encuentros regionales para alinear"
+                        + " prioridades de cara al segundo semestre.",
+                    "El eje central estuvo puesto en combinar la asistencia alimentaria urgente con"
+                        + " equipamiento educativo y mejora de los espacios físicos donde estudian"
+                        + " niños y adolescentes."),
+            "secciones",
+                List.of(
+                    Map.of(
+                        "subtitulo",
+                        "Prioridades relevadas en territorio",
+                        "parrafos",
+                        List.of(
+                            "Entre las demandas más urgentes surgieron kits escolares completos,"
+                                + " mobiliario restaurado, estanterías para despensas comunitarias"
+                                + " e insumos de higiene.",
+                            "A partir de estos relevamientos, la plataforma actualiza"
+                                + " periódicamente las campañas activas para orientar mejor cada"
+                                + " aporte.")))),
         Map.of(
             "id", "asistencia-coordinada-frente-a-emergencias-climaticas",
-            "titulo", "Asistencia coordinada para familias afectadas por temporales y emergencias climáticas",
+            "titulo",
+                "Asistencia coordinada para familias afectadas por temporales y emergencias"
+                    + " climáticas",
             "fecha", "enero 30, 2026",
             "fechaCorta", "30/01/2026",
             "categoria", "Emergencias",
             "imagen", "/img/nov-emergencia-zonda.jpg",
-            "resumen", "Equipos locales desplegaron operativos urgentes de agua potable, alimentos secos y kits de emergencia ante eventos climáticos severos...",
-            "parrafosIntro", List.of(
-                "Frente a temporales severos y cortes prolongados de servicios, la coordinación rápida entre municipios, bomberos voluntarios y organizaciones sociales resulta decisiva.",
-                "A través de alertas prioritarias de campaña, cientos de donantes canalizaron en pocas horas bidones de agua, frazadas, calzado impermeable y alimentos listos para consumir."),
-            "secciones", List.of(
-                Map.of(
-                    "subtitulo", "Respuesta inmediata en los primeros días críticos",
-                    "parrafos", List.of(
-                        "La clasificación previa por prioridad de emergencia permitió priorizar los despachos hacia los centros de evacuados con mayor demanda.",
-                        "Mantener stock preventivo y canales digitales ágiles marca la diferencia cuando cada hora cuenta.")))),
+            "resumen",
+                "Equipos locales desplegaron operativos urgentes de agua potable, alimentos secos y"
+                    + " kits de emergencia ante eventos climáticos severos...",
+            "parrafosIntro",
+                List.of(
+                    "Frente a temporales severos y cortes prolongados de servicios, la coordinación"
+                        + " rápida entre municipios, bomberos voluntarios y organizaciones sociales"
+                        + " resulta decisiva.",
+                    "A través de alertas prioritarias de campaña, cientos de donantes canalizaron"
+                        + " en pocas horas bidones de agua, frazadas, calzado impermeable y"
+                        + " alimentos listos para consumir."),
+            "secciones",
+                List.of(
+                    Map.of(
+                        "subtitulo",
+                        "Respuesta inmediata en los primeros días críticos",
+                        "parrafos",
+                        List.of(
+                            "La clasificación previa por prioridad de emergencia permitió priorizar"
+                                + " los despachos hacia los centros de evacuados con mayor"
+                                + " demanda.",
+                            "Mantener stock preventivo y canales digitales ágiles marca la"
+                                + " diferencia cuando cada hora cuenta.")))),
         Map.of(
             "id", "red-de-apoyo-solidario-en-patagonia-acompanamiento-terreno",
-            "titulo", "Red de apoyo solidario en la Patagonia: envío urgente de insumos y acompañamiento en terreno",
+            "titulo",
+                "Red de apoyo solidario en la Patagonia: envío urgente de insumos y acompañamiento"
+                    + " en terreno",
             "fecha", "enero 14, 2026",
             "fechaCorta", "14/01/2026",
             "categoria", "Emergencias",
             "imagen", "/img/nov-emergencia-chubut.jpg",
-            "resumen", "Organizaciones cordilleranas y transportistas voluntarios articularon el traslado de equipamiento e insumos esenciales para comunidades afectadas...",
-            "parrafosIntro", List.of(
-                "Ante las emergencias rurales y forestales registradas en la región andina patagónica, brigadistas comunitarios y parroquias locales solicitaron insumos de primera necesidad y elementos de protección.",
-                "Desde distintos puntos del país se organizaron colectas trazables que viajaron en unidades consolidadas directamente hacia los depósitos regionales del sur."),
-            "secciones", List.of(
-                Map.of(
-                    "subtitulo", "Solidaridad federal sin fronteras regionales",
-                    "parrafos", List.of(
-                        "Cada paleta consolidada incluyó inventario detallado de agua mineral, alimentos no perecederos, ropa de trabajo e insumos sanitarios.",
-                        "La red permanece activa acompañando la etapa de reconstrucción junto a referentes y vecinos de la comarca.")))));
+            "resumen",
+                "Organizaciones cordilleranas y transportistas voluntarios articularon el traslado"
+                    + " de equipamiento e insumos esenciales para comunidades afectadas...",
+            "parrafosIntro",
+                List.of(
+                    "Ante las emergencias rurales y forestales registradas en la región andina"
+                        + " patagónica, brigadistas comunitarios y parroquias locales solicitaron"
+                        + " insumos de primera necesidad y elementos de protección.",
+                    "Desde distintos puntos del país se organizaron colectas trazables que viajaron"
+                        + " en unidades consolidadas directamente hacia los depósitos regionales"
+                        + " del sur."),
+            "secciones",
+                List.of(
+                    Map.of(
+                        "subtitulo",
+                        "Solidaridad federal sin fronteras regionales",
+                        "parrafos",
+                        List.of(
+                            "Cada paleta consolidada incluyó inventario detallado de agua mineral,"
+                                + " alimentos no perecederos, ropa de trabajo e insumos"
+                                + " sanitarios.",
+                            "La red permanece activa acompañando la etapa de reconstrucción junto a"
+                                + " referentes y vecinos de la comarca.")))));
   }
 
   private String resolverNombrePublico(
@@ -719,13 +908,16 @@ public class PublicController {
     try {
       TokenResponse tokenResponse = authGateway.login(username, password);
       String rol =
-          tokenResponse != null && tokenResponse.user() != null && tokenResponse.user().rol() != null
+          tokenResponse != null
+                  && tokenResponse.user() != null
+                  && tokenResponse.user().rol() != null
               ? tokenResponse.user().rol()
               : "DONANTE";
       if ("BENEFICIARIA_PENDIENTE".equalsIgnoreCase(rol)) {
         redirectAttributes.addFlashAttribute(
             "loginError",
-            "Tu cuenta de organización aún está pendiente de validación por un administrador. Te notificaremos cuando sea aprobada para que puedas ingresar.");
+            "Tu cuenta de organización aún está pendiente de validación por un administrador. Te"
+                + " notificaremos cuando sea aprobada para que puedas ingresar.");
         return "redirect:/login";
       }
       establecerSesionSegura(tokenResponse.accessToken(), request, response);
@@ -741,7 +933,10 @@ public class PublicController {
                 default -> "";
               };
           if (!catParam.isEmpty()) {
-            return "redirect:/app/donante/donaciones?categoria=" + catParam + "&campana=" + campLower;
+            return "redirect:/app/donante/donaciones?categoria="
+                + catParam
+                + "&campana="
+                + campLower;
           }
         }
         if ("campanas".equalsIgnoreCase(section)) {
@@ -806,7 +1001,8 @@ public class PublicController {
           if (!com.donatrack.web.util.InputFormatUtils.esCelularArgStrictValido(telNorm)) {
             redirectAttributes.addFlashAttribute(
                 "registerError",
-                "Ingresá un celular argentino válido con código de área (ej: +54 9 11 4455-6677 o +54 9 351 455-6677).");
+                "Ingresá un celular argentino válido con código de área (ej: +54 9 11 4455-6677 o"
+                    + " +54 9 351 455-6677).");
             return "redirect:/registro?rol=BENEFICIARIA";
           }
         }
@@ -848,7 +1044,9 @@ public class PublicController {
 
         redirectAttributes.addFlashAttribute(
             "registerSuccess",
-            "Solicitud institucional registrada con éxito. Su cuenta se encuentra en revisión para verificación de personería jurídica. Le notificaremos por correo electrónico una vez habilitada.");
+            "Solicitud institucional registrada con éxito. Su cuenta se encuentra en revisión para"
+                + " verificación de personería jurídica. Le notificaremos por correo electrónico"
+                + " una vez habilitada.");
         return "redirect:/login";
       }
 
@@ -880,8 +1078,7 @@ public class PublicController {
           personaPayload.put("edad", 30);
           personaPayload.put("email", mailClean);
           personaPayload.put(
-              "contacto",
-              Map.of("correoElectronico", mailClean, "medioPredeterminado", "CORREO"));
+              "contacto", Map.of("correoElectronico", mailClean, "medioPredeterminado", "CORREO"));
           donacionesGateway.crearPersona(personaPayload);
         } catch (Exception ignored) {
         }
@@ -928,11 +1125,16 @@ public class PublicController {
           try {
             authGateway.registrar(
                 Map.of(
-                    "nombre", nombre.isEmpty() ? "Organización" : nombre,
-                    "username", username.isEmpty() ? email : username,
-                    "email", email,
-                    "password", password,
-                    "rol", "BENEFICIARIA_PENDIENTE"));
+                    "nombre",
+                    nombre.isEmpty() ? "Organización" : nombre,
+                    "username",
+                    username.isEmpty() ? email : username,
+                    "email",
+                    email,
+                    "password",
+                    password,
+                    "rol",
+                    "BENEFICIARIA_PENDIENTE"));
           } catch (Exception ignored) {
           }
         }
@@ -942,7 +1144,8 @@ public class PublicController {
               "ok",
               true,
               "mensaje",
-              "Solicitud registrada con éxito. Un administrador auditará los datos para habilitar el portal.",
+              "Solicitud registrada con éxito. Un administrador auditará los datos para habilitar"
+                  + " el portal.",
               "id",
               solicitud.id()));
     } catch (Exception e) {
@@ -1006,13 +1209,16 @@ public class PublicController {
     try {
       TokenResponse tokenResponse = authGateway.exchangeToken(code);
       String rol =
-          tokenResponse != null && tokenResponse.user() != null && tokenResponse.user().rol() != null
+          tokenResponse != null
+                  && tokenResponse.user() != null
+                  && tokenResponse.user().rol() != null
               ? tokenResponse.user().rol()
               : "DONANTE";
       if ("BENEFICIARIA_PENDIENTE".equalsIgnoreCase(rol)) {
         redirectAttributes.addFlashAttribute(
             "loginError",
-            "Tu cuenta de organización aún está pendiente de validación por un administrador. Te notificaremos cuando sea aprobada para que puedas ingresar.");
+            "Tu cuenta de organización aún está pendiente de validación por un administrador. Te"
+                + " notificaremos cuando sea aprobada para que puedas ingresar.");
         return "redirect:/login";
       }
       establecerSesionSegura(tokenResponse.accessToken(), request, response);
@@ -1066,7 +1272,8 @@ public class PublicController {
       HttpServletRequest request) {
     String mensaje = "";
     if (payload != null) {
-      Object msgObj = payload.get("message") != null ? payload.get("message") : payload.get("mensaje");
+      Object msgObj =
+          payload.get("message") != null ? payload.get("message") : payload.get("mensaje");
       if (msgObj != null) {
         mensaje = msgObj.toString().trim();
         if (mensaje.length() > 2000) {
@@ -1109,9 +1316,11 @@ public class PublicController {
       Map<String, Object> resp = invocarWebhookChatbotN8n(n8nPayload);
       return ResponseEntity.ok(normalizarRespuestaChatbot(resp));
     } catch (Exception e) {
-      log.warn("No se pudo conectar con el servicio de chatbot n8n ({}): {}", n8nUrl, e.getMessage());
+      log.warn(
+          "No se pudo conectar con el servicio de chatbot n8n ({}): {}", n8nUrl, e.getMessage());
       String fallback =
-          "¡Hola! En este momento nuestro asistente virtual está descansando. Podés consultar nuestras secciones de ayuda o escribirnos directamente.";
+          "¡Hola! En este momento nuestro asistente virtual está descansando. Podés consultar"
+              + " nuestras secciones de ayuda o escribirnos directamente.";
       Map<String, Object> out = new HashMap<>();
       out.put("mode", "bot");
       out.put("chunks", List.of(fallback));
@@ -1121,6 +1330,9 @@ public class PublicController {
   }
 
   protected Map<String, Object> invocarWebhookChatbotN8n(Map<String, Object> n8nPayload) {
+    if (chatbotGateway != null) {
+      return chatbotGateway.enviarMensaje(n8nPayload);
+    }
     org.springframework.http.client.SimpleClientHttpRequestFactory requestFactory =
         new org.springframework.http.client.SimpleClientHttpRequestFactory();
     requestFactory.setConnectTimeout(java.time.Duration.ofSeconds(3));
@@ -1157,7 +1369,9 @@ public class PublicController {
     if (jwt != null) {
       return jwt;
     }
-    if (request != null && request.getUserPrincipal() instanceof org.springframework.security.core.Authentication principalAuth) {
+    if (request != null
+        && request.getUserPrincipal()
+            instanceof org.springframework.security.core.Authentication principalAuth) {
       jwt = jwtDesdeAuth(principalAuth);
       if (jwt != null) {
         return jwt;
@@ -1257,7 +1471,10 @@ public class PublicController {
         }
         if (ca.get("url") != null) {
           String rawUrl = ca.get("url").toString().trim();
-          if (rawUrl.startsWith("/app/") && !rawUrl.startsWith("//") && !rawUrl.contains("\n") && !rawUrl.contains("\r")) {
+          if (rawUrl.startsWith("/app/")
+              && !rawUrl.startsWith("//")
+              && !rawUrl.contains("\n")
+              && !rawUrl.contains("\r")) {
             safeCa.put("url", rawUrl);
           }
         }
@@ -1346,6 +1563,9 @@ public class PublicController {
     JwtAuthenticationToken authentication =
         new JwtAuthenticationToken(jwt, authorities, principalName);
 
+    if (request.getSession(false) != null) {
+      request.changeSessionId();
+    }
     jakarta.servlet.http.HttpSession session = request.getSession(true);
 
     SecurityContext context = SecurityContextHolder.createEmptyContext();

@@ -25,6 +25,12 @@ public class N8nNotificationClient {
     this.restTemplate = new RestTemplate();
   }
 
+  @org.springframework.beans.factory.annotation.Autowired
+  public N8nNotificationClient(
+      org.springframework.boot.web.client.RestTemplateBuilder restTemplateBuilder) {
+    this.restTemplate = restTemplateBuilder.build();
+  }
+
   public N8nNotificationClient(RestTemplate restTemplate) {
     this.restTemplate = restTemplate;
   }

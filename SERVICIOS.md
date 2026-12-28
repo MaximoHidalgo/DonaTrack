@@ -112,7 +112,7 @@ make web             # Cliente Web SSR (Puerto 8080)
 ---
 
 ## 🧭 Diagramas de Arquitectura y Clases
-Los modelos visuales formales del proyecto se encuentran en [`docs/diagramas/`](docs/diagramas/) (y exportados a SVG en [`docs/driveFinal/01-Diagramas/`](docs/driveFinal/01-Diagramas/)):
-- Diagrama de Componentes y Despliegue: [`docs/diagramas/Componentes-Despliegue.svg`](docs/diagramas/Componentes-Despliegue.svg)
+Los modelos visuales formales del proyecto se encuentran en [`docs/diagramas/`](docs/diagramas/) en formato PlantUML (`.puml`) y exportados en [`docs/entrega-final/`](docs/entrega-final/) y [`docs/driveFinal/01-Diagramas/`](docs/driveFinal/01-Diagramas/):
+- Diagrama de Componentes y Despliegue: [`docs/diagramas/DonaTrack-Diagrama-Componentes-y-Despliegue.puml`](docs/diagramas/DonaTrack-Diagrama-Componentes-y-Despliegue.puml) y [`docs/diagramas/Componentes-Despliegue.svg`](docs/diagramas/Componentes-Despliegue.svg)
 - Diagrama de Clases General: [`docs/diagramas/DonaTrack-Diagrama-Clases.puml`](docs/diagramas/DonaTrack-Diagrama-Clases.puml)
 - Diagrama de Comunicación entre Servicios: [`docs/diagramas/Comunicacion-Entre-Servicios.puml`](docs/diagramas/Comunicacion-Entre-Servicios.puml)

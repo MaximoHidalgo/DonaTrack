@@ -30,6 +30,12 @@ public class AdaptadorDiscord implements NotificacionAdapter {
     this.restTemplate = new RestTemplate();
   }
 
+  @org.springframework.beans.factory.annotation.Autowired
+  public AdaptadorDiscord(
+      org.springframework.boot.web.client.RestTemplateBuilder restTemplateBuilder) {
+    this.restTemplate = restTemplateBuilder.build();
+  }
+
   public AdaptadorDiscord(RestTemplate restTemplate) {
     this.restTemplate = restTemplate;
   }

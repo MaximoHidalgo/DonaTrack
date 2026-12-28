@@ -25,6 +25,14 @@ public class N8nDifusionAdapter implements DifusionPort {
     this.personaClient = personaClient;
   }
 
+  @org.springframework.beans.factory.annotation.Autowired
+  public N8nDifusionAdapter(
+      PersonaClient personaClient,
+      org.springframework.boot.web.client.RestTemplateBuilder restTemplateBuilder) {
+    this.restTemplate = restTemplateBuilder.build();
+    this.personaClient = personaClient;
+  }
+
   @Override
   @EventListener
   public void difundirInsignia(InsigniaObtenidaEvent evento) {
