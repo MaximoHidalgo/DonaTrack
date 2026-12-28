@@ -62,7 +62,8 @@ public class PlanificacionRutasUseCase implements ProcesarPlanificacionesPendien
     this.solicitudRepository = solicitudRepository;
     if (maxDonacionesPorLote <= 0) {
       log.warn(
-          "Configuración inválida donatrack.logistica.max-donaciones-por-lote={}. Se aplicará mínimo seguro de 1.",
+          "Configuración inválida donatrack.logistica.max-donaciones-por-lote={}. Se aplicará"
+              + " mínimo seguro de 1.",
           maxDonacionesPorLote);
     }
     this.maxDonacionesPorLote = Math.max(1, maxDonacionesPorLote);
@@ -129,25 +130,61 @@ public class PlanificacionRutasUseCase implements ProcesarPlanificacionesPendien
     RutaDeReparto rutaActual = crearNuevaRuta(camiones.get(camionIndex), choferes.get(choferIndex));
     double pesoAcumulado = 0;
     double volumenAcumulado = 0;
-    Map<Direccion, Parada> paradasDeRutaActual = new HashMap<>();
+    Map<Direccion, Parada> paradasDeRutaActual = new java.util.LinkedHashMap<>();
     int ordenParada = 1;
 
     for (ItemPlanificacion item : lote) {
+      if (item == null) {
+        continue;
+      }
+      double pesoItem =
+          item.getPesoEstimado() != null && item.getPesoEstimado() > 0
+              ? item.getPesoEstimado()
+              : 0.0;
+      double volumenItem =
+          item.getVolumenEstimado() != null && item.getVolumenEstimado() > 0
+              ? item.getVolumenEstimado()
+              : 0.0;
+
       Camion camionActual = camiones.get(camionIndex);
+      double capPeso =
+          camionActual.getCapacidadCarga() != null && camionActual.getCapacidadCarga() > 0
+              ? camionActual.getCapacidadCarga()
+              : Double.MAX_VALUE;
+      double capVolumen =
+          camionActual.getCapacidadVolumen() != null && camionActual.getCapacidadVolumen() > 0
+              ? camionActual.getCapacidadVolumen()
+              : Double.MAX_VALUE;
 
       // Validar si excede capacidad de peso o volumen del camión actual
-      if (pesoAcumulado + item.getPesoEstimado() > camionActual.getCapacidadCarga()
-          || volumenAcumulado + item.getVolumenEstimado() > camionActual.getCapacidadVolumen()) {
+      if (pesoAcumulado + pesoItem > capPeso || volumenAcumulado + volumenItem > capVolumen) {
+        if (!paradasDeRutaActual.isEmpty()) {
+          guardarRutaYAsociarParadas(rutaActual, paradasDeRutaActual);
+          rutasCreadas.add(rutaActual);
+        }
 
-        // Guardar ruta actual
-        guardarRutaYAsociarParadas(rutaActual, paradasDeRutaActual);
-        rutasCreadas.add(rutaActual);
-
-        // Rotar camión y chofer
-        camionIndex = (camionIndex + 1) % camiones.size();
+        // Buscar el próximo camión con capacidad suficiente (o rotar al siguiente si ninguno
+        // alcanza)
+        int nuevoCamionIdx = (camionIndex + 1) % camiones.size();
+        for (int intento = 0; intento < camiones.size(); intento++) {
+          int candidatoIdx = (camionIndex + 1 + intento) % camiones.size();
+          Camion candidato = camiones.get(candidatoIdx);
+          double cPeso =
+              candidato.getCapacidadCarga() != null && candidato.getCapacidadCarga() > 0
+                  ? candidato.getCapacidadCarga()
+                  : Double.MAX_VALUE;
+          double cVol =
+              candidato.getCapacidadVolumen() != null && candidato.getCapacidadVolumen() > 0
+                  ? candidato.getCapacidadVolumen()
+                  : Double.MAX_VALUE;
+          if (pesoItem <= cPeso && volumenItem <= cVol) {
+            nuevoCamionIdx = candidatoIdx;
+            break;
+          }
+        }
+        camionIndex = nuevoCamionIdx;
         choferIndex = (choferIndex + 1) % choferes.size();
 
-        // Crear nueva ruta
         rutaActual = crearNuevaRuta(camiones.get(camionIndex), choferes.get(choferIndex));
         pesoAcumulado = 0;
         volumenAcumulado = 0;
@@ -158,14 +195,10 @@ public class PlanificacionRutasUseCase implements ProcesarPlanificacionesPendien
       // Crear entrega
       Entrega entrega =
           new Entrega(
-              item.getIdDonacionOriginal(),
-              EstadoEntrega.PENDIENTE,
-              item.getPesoEstimado(),
-              item.getVolumenEstimado(),
-              null);
+              item.getIdDonacionOriginal(), EstadoEntrega.PENDIENTE, pesoItem, volumenItem, null);
 
-      // Agrupar por dirección de destino
-      Direccion destino = item.getDestino();
+      // Agrupar por dirección de destino normalizada
+      Direccion destino = item.getDestino() != null ? item.getDestino() : new Direccion("", "", "");
       Parada parada = paradasDeRutaActual.get(destino);
       if (parada == null) {
         Coordenada coordenada = resolverCoordenadas(destino);
@@ -174,16 +207,17 @@ public class PlanificacionRutasUseCase implements ProcesarPlanificacionesPendien
       }
       parada.getEntregas().add(entrega);
 
-      pesoAcumulado += item.getPesoEstimado();
-      volumenAcumulado += item.getVolumenEstimado();
+      pesoAcumulado += pesoItem;
+      volumenAcumulado += volumenItem;
     }
 
-    // Guardar la última ruta procesada
-    guardarRutaYAsociarParadas(rutaActual, paradasDeRutaActual);
-    rutasCreadas.add(rutaActual);
+    // Guardar la última ruta procesada únicamente si tiene paradas reales
+    if (!paradasDeRutaActual.isEmpty()) {
+      guardarRutaYAsociarParadas(rutaActual, paradasDeRutaActual);
+      rutasCreadas.add(rutaActual);
+    }
 
-    // En una implementación real, estas rutas se enviarían al proveedor.
-    // Aquí solo simulamos la generación.
+    // Persistir rutas planificadas
     for (RutaDeReparto ruta : rutasCreadas) {
       rutaRepository.guardar(ruta);
       log.info(
@@ -219,10 +253,14 @@ public class PlanificacionRutasUseCase implements ProcesarPlanificacionesPendien
     if (loc.contains("san isidro")) return new Coordenada(-34.4716, -58.5284);
     if (loc.contains("quilmes")) return new Coordenada(-34.7242, -58.2608);
     if (loc.contains("berazategui")) return new Coordenada(-34.7634, -58.2128);
-    if (loc.contains("flores") || c.contains("rivadavia")) return new Coordenada(-34.6300, -58.4815);
-    if (loc.contains("san telmo") || c.contains("defensa")) return new Coordenada(-34.6186, -58.3712);
-    if (loc.contains("palermo") || c.contains("santa fe")) return new Coordenada(-34.5863, -58.4103);
-    if (loc.contains("vicente l") || c.contains("libertador")) return new Coordenada(-34.5298, -58.4732);
+    if (loc.contains("flores") || c.contains("rivadavia"))
+      return new Coordenada(-34.6300, -58.4815);
+    if (loc.contains("san telmo") || c.contains("defensa"))
+      return new Coordenada(-34.6186, -58.3712);
+    if (loc.contains("palermo") || c.contains("santa fe"))
+      return new Coordenada(-34.5863, -58.4103);
+    if (loc.contains("vicente l") || c.contains("libertador"))
+      return new Coordenada(-34.5298, -58.4732);
     if (c.contains("gascon") || c.contains("gascón") || loc.contains("almagro"))
       return new Coordenada(-34.5985, -58.4235);
     if (c.contains("corrientes")) return new Coordenada(-34.6037, -58.3816);

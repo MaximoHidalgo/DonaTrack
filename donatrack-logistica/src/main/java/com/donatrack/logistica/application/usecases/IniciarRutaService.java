@@ -3,10 +3,7 @@ package com.donatrack.logistica.application.usecases;
 import com.donatrack.common.events.RutaIniciadaEvent;
 import com.donatrack.logistica.application.ports.in.IniciarRutaUseCase;
 import com.donatrack.logistica.application.ports.out.RutaDeRepartoRepositoryPort;
-import com.donatrack.logistica.domain.entities.entregas.Entrega;
-import com.donatrack.logistica.domain.entities.reparto.Parada;
 import com.donatrack.logistica.domain.entities.reparto.RutaDeReparto;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -46,23 +43,20 @@ public class IniciarRutaService implements IniciarRutaUseCase {
           "El chofer especificado (" + legajoChofer + ") no es el asignado a la ruta.");
     }
 
-    // Iniciar ruta (cambia estado de entregas a EN_TRASLADO)
-    ruta.iniciarRuta();
+    // Iniciar ruta de forma idempotente (solo transiciona entregas PENDIENTE a EN_TRASLADO)
+    boolean yaEstabaIniciada = Boolean.TRUE.equals(ruta.getIniciada());
+    List<UUID> idsDonaciones = ruta.iniciarRutaYObtenerTransicionadas();
     rutaRepository.guardar(ruta);
 
-    // Recopilar IDs de donaciones
-    List<UUID> idsDonaciones = new ArrayList<>();
-    if (ruta.getParadas() != null) {
-      for (Parada parada : ruta.getParadas()) {
-        if (parada.getEntregas() != null) {
-          for (Entrega entrega : parada.getEntregas()) {
-            idsDonaciones.add(entrega.getIdEntrega());
-          }
-        }
-      }
+    if (yaEstabaIniciada && idsDonaciones.isEmpty()) {
+      log.info(
+          "Ruta {} ya se encontraba iniciada sin entregas pendientes; se omite republicación de"
+              + " evento.",
+          idRuta);
+      return;
     }
 
-    // Publicar evento local
+    // Publicar evento local únicamente con las entregas que transicionaron a EN_TRASLADO
     RutaIniciadaEvent event =
         new RutaIniciadaEvent(
             ruta.getId(),
