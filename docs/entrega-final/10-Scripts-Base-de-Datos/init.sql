@@ -143,6 +143,7 @@ CREATE TABLE IF NOT EXISTS donaciones.fotos (
     descripcion VARCHAR(255),
     url TEXT
 );
+ALTER TABLE donaciones.fotos ALTER COLUMN url TYPE TEXT;
 
 CREATE TABLE IF NOT EXISTS donaciones.solicitudes_ong (
     solicitud_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -265,6 +266,9 @@ CREATE TABLE IF NOT EXISTS notificaciones.notificaciones (
 
 -- ============================================================================
 -- SCHEMA: auth
+-- Nota: En PostgreSQL local/standalone se utiliza el esquema 'auth' (AUTH_DB_SCHEMA=auth).
+-- En Supabase Cloud (donde 'auth' está reservado por GoTrue), el perfil 'prod' utiliza
+-- por defecto 'public' (parametrizable vía AUTH_DB_SCHEMA).
 -- ============================================================================
 CREATE SCHEMA IF NOT EXISTS auth;
 
@@ -283,4 +287,16 @@ CREATE TABLE IF NOT EXISTS auth.usuarios (
 );
 ALTER TABLE auth.usuarios ADD COLUMN IF NOT EXISTS descripcion VARCHAR(500) DEFAULT 'Comprometidos con una logística solidaria eficiente y transparente.';
 ALTER TABLE auth.usuarios ADD COLUMN IF NOT EXISTS ubicacion VARCHAR(150) DEFAULT 'Buenos Aires, Argentina';
+
+-- ============================================================================
+-- ÍNDICES DE RENDIMIENTO Y CLAVES FORÁNEAS
+-- ============================================================================
+CREATE INDEX IF NOT EXISTS idx_personas_email ON donaciones.personas(email);
+CREATE INDEX IF NOT EXISTS idx_roles_persona_id ON donaciones.roles(persona_id);
+CREATE INDEX IF NOT EXISTS idx_donaciones_orig_donante_id ON donaciones.donaciones_originales(donante_id);
+CREATE INDEX IF NOT EXISTS idx_donaciones_original_id ON donaciones.donaciones(donacion_original_id);
+CREATE INDEX IF NOT EXISTS idx_donaciones_estado ON donaciones.donaciones(estado);
+CREATE INDEX IF NOT EXISTS idx_donaciones_fecha_creacion ON donaciones.donaciones(fecha_creacion);
+CREATE INDEX IF NOT EXISTS idx_bienes_donacion_id ON donaciones.bienes(donacion_id);
+CREATE INDEX IF NOT EXISTS idx_usuarios_persona_id ON auth.usuarios(persona_id);
 
