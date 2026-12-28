@@ -32,8 +32,8 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
 ### 🔴 P0-1: Bypass Total de Autenticación y Robo de Cuentas (SSO Code Generation sin Validación)
 - **Riesgo:** [CRÍTICO] (CVSS 9.8 - CWE-306, CWE-287)
 - **Archivos:**
-  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java#L42-L60) (Líneas 42–60)
-  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/SecurityConfig.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/SecurityConfig.java#L115) (Línea 115)
+  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java`](../../donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java#L42-L60) (Líneas 42–60)
+  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/SecurityConfig.java`](../../donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/SecurityConfig.java#L115) (Línea 115)
 - **Vector de Ataque:**  
   La ruta `/api/auth/sso/codigo` se encuentra configurada bajo `.permitAll()`. El endpoint acepta un parámetro `email` arbitrario provisto por el cliente, busca o crea el usuario sin requerir firma OAuth2, token de Google/GitHub ni comprobación de identidad, genera un código de intercambio de un solo uso (`authService.generarCodigoIntercambio(usuario)`) y lo devuelve directamente en la respuesta JSON. Cualquier atacante no autenticado puede ejecutar:
   ```http
@@ -74,8 +74,8 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
 ### 🔴 P0-2: Exposición Pública de Endpoints Administrativos y Escalada de Privilegios
 - **Riesgo:** [CRÍTICO] (CVSS 9.8 - CWE-284, CWE-862)
 - **Archivos:**
-  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/SecurityConfig.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/SecurityConfig.java#L116) (Línea 116)
-  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java#L76-L97) (Líneas 76–97)
+  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/SecurityConfig.java`](../../donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/SecurityConfig.java#L116) (Línea 116)
+  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java`](../../donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java#L76-L97) (Líneas 76–97)
 - **Vector de Ataque:**  
   En `SecurityConfig.java`, la directiva `auth.requestMatchers("/admin/usuarios/**").permitAll()` desprotege todas las operaciones de administración. Esto permite que cualquier usuario anónimo sin credenciales pueda:
   1. `GET /admin/usuarios`: Listar todos los usuarios del sistema, sus correos, nombres, IDs y roles (OWASP A01).
@@ -113,10 +113,10 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
 ### 🔴 P0-3: Claves Cloud S3, Base de Datos y Secretos Hardcodeados en Repositorio y Git
 - **Riesgo:** [CRÍTICO] (CVSS 9.1 - CWE-798, CWE-312)
 - **Archivos:**
-  - [`donatrack-logistica/src/main/resources/application.properties`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-logistica/src/main/resources/application.properties#L24-L25) (Líneas 24–25)
-  - [`donatrack-auth/src/main/resources/application.yml`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-auth/src/main/resources/application.yml#L25) (Línea 25)
-  - [`donatrack-web/src/main/resources/application.yml`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-web/src/main/resources/application.yml#L14) (Línea 14)
-  - [`donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java#L26-L31) (Líneas 26–31)
+  - [`donatrack-logistica/src/main/resources/application.properties`](../../donatrack-logistica/src/main/resources/application.properties#L24-L25) (Líneas 24–25)
+  - [`donatrack-auth/src/main/resources/application.yml`](../../donatrack-auth/src/main/resources/application.yml#L25) (Línea 25)
+  - [`donatrack-web/src/main/resources/application.yml`](../../donatrack-web/src/main/resources/application.yml#L14) (Línea 14)
+  - [`donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java`](../../donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java#L26-L31) (Líneas 26–31)
   - Historial Git (commit `f61240e`) y `.env` en la raíz.
 - **Detalle de Credenciales Expuestas (históricas — rotadas y redactadas):**
   - **Supabase Storage S3 Key ID:** `<REDACTADO_Y_ROTADO>`
@@ -145,8 +145,8 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
 ### 🔴 P0-4: Desactivación de Seguridad en Microservicios por Flag Inseguro (`DONATRACK_SECURITY_ENABLED=false`)
 - **Riesgo:** [CRÍTICO] (CVSS 9.4 - CWE-656, CWE-1188)
 - **Archivos:**
-  - [`donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java#L23-L24) (Líneas 23–24, 38–41)
-  - [`.env.template`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/.env.template#L82) (Línea 82)
+  - [`donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java`](../../donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java#L23-L24) (Líneas 23–24, 38–41)
+  - [`.env.template`](../../.env.template#L82) (Línea 82)
 - **Vector de Ataque:**  
   `ServiceSecurityFilter` es el único filtro de seguridad en los microservicios `donaciones`, `logistica`, `incentivos` y `notificaciones` (ninguno incluye `spring-boot-starter-security`). El filtro evalúa:
   ```java
@@ -174,9 +174,9 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
 ### 🔴 P0-5: Fallback de Clave Maestra M2M Débil (`donatrack-internal-key-change-in-prod`)
 - **Riesgo:** [CRÍTICO] (CVSS 9.1 - CWE-798, CWE-321)
 - **Archivos:**
-  - [`donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java#L26-L27) (Líneas 26–27)
-  - [`donatrack-web/src/main/java/com/donatrack/web/config/ApiClientsConfig.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-web/src/main/java/com/donatrack/web/config/ApiClientsConfig.java#L23-L26) (Líneas 23–26)
-  - [`donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/config/FeignConfig.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/config/FeignConfig.java#L13-L16) (Líneas 13–16)
+  - [`donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java`](../../donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java#L26-L27) (Líneas 26–27)
+  - [`donatrack-web/src/main/java/com/donatrack/web/config/ApiClientsConfig.java`](../../donatrack-web/src/main/java/com/donatrack/web/config/ApiClientsConfig.java#L23-L26) (Líneas 23–26)
+  - [`donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/config/FeignConfig.java`](../../donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/config/FeignConfig.java#L13-L16) (Líneas 13–16)
 - **Vector de Ataque:**  
   La validación M2M permite paso total si la cabecera `X-Service-Key` coincide con `internalApiKey`. Debido al fallback estático en `@Value`, si la variable de entorno `INTERNAL_API_KEY` no se define en un contenedor o entorno, el sistema utiliza `"donatrack-internal-key-change-in-prod"`. Cualquier cliente que envíe dicha cabecera obtiene autorización completa e irrestricta.
 - **Impacto:** Evasión completa de filtros perimetrales y autorización universal en todos los microservicios.
@@ -203,7 +203,7 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
 ### 🟠 P0-6: Desactivación Total de CSRF en Aplicación Web con Sesiones de Cookies
 - **Riesgo:** [ALTO] (CVSS 8.1 - CWE-352)
 - **Archivos:**
-  - [`donatrack-web/src/main/java/com/donatrack/web/config/WebSecurityConfig.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-web/src/main/java/com/donatrack/web/config/WebSecurityConfig.java#L30) (Línea 30)
+  - [`donatrack-web/src/main/java/com/donatrack/web/config/WebSecurityConfig.java`](../../donatrack-web/src/main/java/com/donatrack/web/config/WebSecurityConfig.java#L30) (Línea 30)
 - **Vector de Ataque:**  
   `donatrack-web` es un portal SSR basado en Spring MVC / Thymeleaf que utiliza sesiones estándar HTTP mediante la cookie `JSESSIONID`. La línea `http.csrf(AbstractHttpConfigurer::disable)` desactiva la protección CSRF en todo el portal. Un sitio externo controlado por un atacante puede inducir a un usuario logueado (o administrador) a visitar una página trampa que envíe peticiones automáticas POST a endpoints como:
   - `POST /app/perfil/actualizar`
@@ -231,9 +231,9 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
 ### 🟠 P0-7: Broken Object Level Authorization (BOLA / IDOR) en Donaciones, Perfiles y Solicitudes
 - **Riesgo:** [ALTO] (CVSS 8.5 - CWE-639, CWE-285)
 - **Archivos:**
-  - [`donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/adapters/in/api/DonacionController.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/adapters/in/api/DonacionController.java#L154-L243) (Líneas 154–243, 561–573)
-  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java#L99-L109) (Líneas 99–109)
-  - [`donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/adapters/in/api/SolicitudOngController.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/adapters/in/api/SolicitudOngController.java#L103-L155) (Líneas 103–155)
+  - [`donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/adapters/in/api/DonacionController.java`](../../donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/adapters/in/api/DonacionController.java#L154-L243) (Líneas 154–243, 561–573)
+  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java`](../../donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java#L99-L109) (Líneas 99–109)
+  - [`donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/adapters/in/api/SolicitudOngController.java`](../../donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/adapters/in/api/SolicitudOngController.java#L103-L155) (Líneas 103–155)
 - **Vector de Ataque:**  
   1. `GET /api/donaciones`: Si no se provee el query parameter `idDonante`, retorna **todas** las donaciones del sistema incluyendo correos del donante y del beneficiario. Si se provee `idDonante`, no verifica si el usuario autenticado es dueño de dicho ID, permitiendo enumerar donaciones de cualquier persona.
   2. `PUT /api/donaciones/{id}/estado`: Permite forzar el cambio de estado de cualquier donación sin corroborar permisos ni roles.
@@ -266,7 +266,7 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
 ### 🟠 P0-8: Inserción Incondicional de Administrador con Credenciales por Defecto (`admin / admin`)
 - **Riesgo:** [ALTO] (CVSS 8.0 - CWE-1188, CWE-521)
 - **Archivos:**
-  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/AuthDataSeeder.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/AuthDataSeeder.java#L27-L51) (Líneas 27–51)
+  - [`donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/AuthDataSeeder.java`](../../donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/AuthDataSeeder.java#L27-L51) (Líneas 27–51)
 - **Vector de Ataque:**  
   `AuthDataSeeder` implementa `CommandLineRunner` sin anotación `@Profile({"local", "dev"})`. En cualquier despliegue sobre una base de datos nueva (incluso en producción), inicializa los usuarios:
   - `admin` / `admin` (Rol: ADMIN)
@@ -290,7 +290,7 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
 ## 4. Mejoras Recomendadas (P1): Hardening y Observabilidad
 
 ### 🟡 P1-1: Subida de Archivos Sin Validación de Tipos Ni Sanitización (XSS Almacenado / Traversal)
-- **Ubicación:** [`SupabaseS3StorageAdapter.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-logistica/src/main/java/com/donatrack/logistica/infrastructure/adapters/out/storage/SupabaseS3StorageAdapter.java#L43-L50) y [`LogisticaController.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-logistica/src/main/java/com/donatrack/logistica/infrastructure/adapters/in/api/LogisticaController.java#L293-L312)
+- **Ubicación:** [`SupabaseS3StorageAdapter.java`](../../donatrack-logistica/src/main/java/com/donatrack/logistica/infrastructure/adapters/out/storage/SupabaseS3StorageAdapter.java#L43-L50) y [`LogisticaController.java`](../../donatrack-logistica/src/main/java/com/donatrack/logistica/infrastructure/adapters/in/api/LogisticaController.java#L293-L312)
 - **Diagnóstico:** Se extrae la extensión directamente de `file.getOriginalFilename()` sin comprobar lista blanca (`.webp`, `.jpg`, `.png`), tamaño de payload, ni validación de número mágico (magic bytes). Si se sube un archivo `.html` o `.svg` con scripts incrustados al bucket público de Supabase, se produce un Stored XSS ejecutable en el navegador.
 - **Remediación:**
   1. Validar extensiones permitidas: solo `image/jpeg`, `image/png`, `image/webp`.
@@ -298,7 +298,7 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
   3. Comprobar magic bytes con Apache Tika o validación de cabecera binaria.
 
 ### 🟡 P1-2: Redirección Abierta (Open Redirect) en Portal Web
-- **Ubicación:** [`donatrack-web/src/main/java/com/donatrack/web/controller/AdminController.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-web/src/main/java/com/donatrack/web/controller/AdminController.java#L140-L141) (Líneas 140–141)
+- **Ubicación:** [`donatrack-web/src/main/java/com/donatrack/web/controller/AdminController.java`](../../donatrack-web/src/main/java/com/donatrack/web/controller/AdminController.java#L140-L141) (Líneas 140–141)
 - **Diagnóstico:** `actualizarPerfil` obtiene `String referer = request.getHeader("Referer");` y ejecuta `return "redirect:" + (referer != null ? referer : "/app/donante");`. Si un atacante induce una petición con cabecera `Referer: https://phishing-donatrack.com`, el controlador redirige a la víctima al dominio malicioso (CWE-601).
 - **Remediación:** Validar que el `Referer` comience con `/` o coincida exactamente con el host configurado de la aplicación (`webUrl`).
 
@@ -308,7 +308,7 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
 - **Remediación:** Cambiar a `management.endpoint.health.show-details=when-authorized` o `never` en perfiles productivos.
 
 ### 🟡 P1-4: Ausencia de Cabeceras de Seguridad HTTP (CSP, HSTS, Permissions-Policy)
-- **Ubicación:** [`WebSecurityConfig.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-web/src/main/java/com/donatrack/web/config/WebSecurityConfig.java)
+- **Ubicación:** [`WebSecurityConfig.java`](../../donatrack-web/src/main/java/com/donatrack/web/config/WebSecurityConfig.java)
 - **Diagnóstico:** No se definen políticas de Content Security Policy (CSP), ni Strict-Transport-Security (HSTS), ni Permissions-Policy.
 - **Remediación:**
   ```java
@@ -324,12 +324,12 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
   ```
 
 ### 🟡 P1-5: CORS Permisivo con Wildcard (`*`)
-- **Ubicación:** [`SecurityConfig.java:181`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/SecurityConfig.java#L181) y [`compose.yaml:45`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/compose.yaml#L45)
+- **Ubicación:** [`SecurityConfig.java:181`](../../donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/config/SecurityConfig.java#L181) y [`compose.yaml:45`](../../compose.yaml#L45)
 - **Diagnóstico:** `configuration.setAllowedOrigins(List.of("*"))` en `donatrack-auth` y `N8N_CORS_ALLOWED_ORIGINS=*` en `compose.yaml`. Permite que cualquier origen web envíe solicitudes CORS.
 - **Remediación:** Restringir a los dominios autorizados especificados mediante `${WEB_URL}`.
 
 ### 🟡 P1-6: Logging de Datos Personales (PII) y Uso de Salida No Estructurada
-- **Ubicación:** [`AdaptadorEmail.java:22-23`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-notificaciones/src/main/java/com/donatrack/notificaciones/infrastructure/adapters/out/messaging/AdaptadorEmail.java#L22-L23), [`AdaptadorSMS.java:22-23`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-notificaciones/src/main/java/com/donatrack/notificaciones/infrastructure/adapters/out/messaging/AdaptadorSMS.java#L22-L23), [`AdaptadorWhatsApp.java:22-23`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-notificaciones/src/main/java/com/donatrack/notificaciones/infrastructure/adapters/out/messaging/AdaptadorWhatsApp.java#L22-L23), [`GlobalExceptionHandler.java:198`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-common/src/main/java/com/donatrack/common/infrastructure/config/GlobalExceptionHandler.java#L198)
+- **Ubicación:** [`AdaptadorEmail.java:22-23`](../../donatrack-notificaciones/src/main/java/com/donatrack/notificaciones/infrastructure/adapters/out/messaging/AdaptadorEmail.java#L22-L23), [`AdaptadorSMS.java:22-23`](../../donatrack-notificaciones/src/main/java/com/donatrack/notificaciones/infrastructure/adapters/out/messaging/AdaptadorSMS.java#L22-L23), [`AdaptadorWhatsApp.java:22-23`](../../donatrack-notificaciones/src/main/java/com/donatrack/notificaciones/infrastructure/adapters/out/messaging/AdaptadorWhatsApp.java#L22-L23), [`GlobalExceptionHandler.java:198`](../../donatrack-common/src/main/java/com/donatrack/common/infrastructure/config/GlobalExceptionHandler.java#L198)
 - **Diagnóstico:**
   - Se loguean correos electrónicos, números telefónicos y cuerpos de mensajes completos en texto plano en nivel `INFO`.
   - Se utiliza `ex.printStackTrace()` y `System.out.println` en múltiples clases de negocio, perdiendo el formato JSON y la correlación de trazas (`traceId` / `requestId`).
@@ -338,12 +338,12 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
   2. Reemplazar `printStackTrace()` y `System.out` por `log.error("...", ex)` estructurado.
 
 ### 🟡 P1-7: Exposición de Puertos de Bases de Datos y Servicios a `0.0.0.0` en Docker Compose
-- **Ubicación:** [`compose.yaml`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/compose.yaml#L14)
+- **Ubicación:** [`compose.yaml`](../../compose.yaml#L14)
 - **Diagnóstico:** Los puertos de PostgreSQL (`5432`), MongoDB (`27017`), RabbitMQ (`5672`, `15672`) y los microservicios (`8000-8004`) están publicados directamente al host (`0.0.0.0`). En un entorno de producción o servidor expuesto, esto permite que atacantes externos alcancen directamente las bases de datos o servicios backend saltándose el frontend.
 - **Remediación:** En entornos productivos, mapear únicamente el puerto web (`8080:8080`) o un Reverse Proxy (Nginx/Traefik con SSL) y mantener los demás servicios en una red interna privada de Docker (`networks: internal`).
 
 ### 🟡 P1-8: Configuración Insegura en Contenedor n8n
-- **Ubicación:** [`compose.yaml:51`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/compose.yaml#L51)
+- **Ubicación:** [`compose.yaml:51`](../../compose.yaml#L51)
 - **Diagnóstico:** `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` permite que cualquier script JavaScript ejecutado dentro de los nodos Code de n8n acceda a `process.env`, exponiendo los tokens de Twilio y webhooks de Discord. Además, los webhooks carecen de autenticación (Header Auth / HMAC).
 - **Remediación:** Cambiar a `N8N_BLOCK_ENV_ACCESS_IN_NODE=true` y configurar cabecera de autenticación (`Header Auth`) en los webhooks de n8n.
 
@@ -352,13 +352,13 @@ La plataforma DonaTrack presenta múltiples vectores críticos de explotación i
 ## 5. Nitpicks y Deuda Técnica (P2)
 
 1. **Parser Artesanal de Tokens JWT:**  
-   [`ServiceSecurityFilter.java:93-136`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java#L93-L136) realiza un split por puntos y busca la cadena `"exp":` mediante indexOf. Si el token no incluye el claim `"exp"`, retorna `true` indefinidamente. Se recomienda sustituir por `NimbusJwtDecoder` o `jjwt`.
+   [`ServiceSecurityFilter.java:93-136`](../../donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java#L93-L136) realiza un split por puntos y busca la cadena `"exp":` mediante indexOf. Si el token no incluye el claim `"exp"`, retorna `true` indefinidamente. Se recomienda sustituir por `NimbusJwtDecoder` o `jjwt`.
 2. **Caché SSO en Memoria sin Desalojo:**  
-   [`AuthService.java:26`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-auth/src/main/java/com/donatrack/auth/application/service/AuthService.java#L26) almacena códigos de intercambio en un `ConcurrentHashMap` en memoria sin job periódico de limpieza de claves vencidas.
+   [`AuthService.java:26`](../../donatrack-auth/src/main/java/com/donatrack/auth/application/service/AuthService.java#L26) almacena códigos de intercambio en un `ConcurrentHashMap` en memoria sin job periódico de limpieza de claves vencidas.
 3. **Discrepancia en Archivos de Entorno:**  
    Existe `.env.template` en la raíz pero `.gitignore` lista `.env.example`. Se sugiere estandarizar a `.env.example` para seguir las convenciones de la industria.
 4. **Falta de Políticas Row Level Security (RLS) en Postgres:**  
-   [`database/init.sql`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/database/init.sql) no activa RLS (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`). Al ejecutarse sobre Supabase, las tablas en el esquema `public` quedan desprotegidas ante consultas vía API Data/PostgREST si ésta se encuentra habilitada.
+   [`database/init.sql`](../../database/init.sql) no activa RLS (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`). Al ejecutarse sobre Supabase, las tablas en el esquema `public` quedan desprotegidas ante consultas vía API Data/PostgREST si ésta se encuentra habilitada.
 
 ---
 

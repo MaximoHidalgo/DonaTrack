@@ -61,7 +61,7 @@ El error más común durante las pruebas manuales es cruzar un **ID generado en 
 
 ## Referencias
 
-- Configuración corregida de RabbitMQ: [RabbitMQCommonConfig.java](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-common/src/main/java/com/donatrack/common/infrastructure/config/RabbitMQCommonConfig.java)
-- Persistencia de estado en Donaciones: [ProcesarInicioRutaUseCase.java](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-donaciones/src/main/java/com/donatrack/donaciones/application/usecases/ProcesarInicioRutaUseCase.java)
-- Validación de Solicitudes y Excepción 400: [ProcesarCallbackPlanificacionService.java](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-logistica/src/main/java/com/donatrack/logistica/application/usecases/ProcesarCallbackPlanificacionService.java)
-- Entornos de Bruno: [dev.yml](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/docs/donatrack-api/Donatrack%20-%20API/environments/dev.yml) | [prod.yml](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/docs/donatrack-api/Donatrack%20-%20API/environments/prod.yml)
+- Configuración corregida de RabbitMQ: [RabbitMQCommonConfig.java](../../../donatrack-common/src/main/java/com/donatrack/common/infrastructure/config/RabbitMQCommonConfig.java)
+- Persistencia de estado en Donaciones: [ProcesarInicioRutaUseCase.java](../../../donatrack-donaciones/src/main/java/com/donatrack/donaciones/application/usecases/ProcesarInicioRutaUseCase.java)
+- Validación de Solicitudes y Excepción 400: [ProcesarCallbackPlanificacionService.java](../../../donatrack-logistica/src/main/java/com/donatrack/logistica/application/usecases/ProcesarCallbackPlanificacionService.java)
+- Entornos de Bruno: [dev.yml](../../../docs/donatrack-api/Donatrack%20-%20API/environments/dev.yml) | [prod.yml](../../../docs/donatrack-api/Donatrack%20-%20API/environments/prod.yml)

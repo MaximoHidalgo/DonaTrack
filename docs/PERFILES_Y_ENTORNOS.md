@@ -209,12 +209,12 @@ Respuesta JSON esperada (`HTTP 200 OK`):
 
 ## # Referencias
 
-- [`donatrack-common/.../ServiceSecurityFilter.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java)
-- [`donatrack-auth/.../AuthController.java`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java)
-- [`donatrack-auth/src/main/resources/application.yml`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-auth/src/main/resources/application.yml)
-- [`donatrack-donaciones/src/main/resources/application-prod.properties`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-donaciones/src/main/resources/application-prod.properties)
-- [`donatrack-logistica/src/main/resources/application-prod.properties`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/donatrack-logistica/src/main/resources/application-prod.properties)
-- [`compose.yaml`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/compose.yaml)
+- [`donatrack-common/.../ServiceSecurityFilter.java`](../donatrack-common/src/main/java/com/donatrack/common/infrastructure/security/ServiceSecurityFilter.java)
+- [`donatrack-auth/.../AuthController.java`](../donatrack-auth/src/main/java/com/donatrack/auth/infrastructure/adapters/in/api/AuthController.java)
+- [`donatrack-auth/src/main/resources/application.yml`](../donatrack-auth/src/main/resources/application.yml)
+- [`donatrack-donaciones/src/main/resources/application-prod.properties`](../donatrack-donaciones/src/main/resources/application-prod.properties)
+- [`donatrack-logistica/src/main/resources/application-prod.properties`](../donatrack-logistica/src/main/resources/application-prod.properties)
+- [`compose.yaml`](../compose.yaml)
 - [Documentación Oficial de Spring Boot Externalized Configuration](https://docs.spring.io/spring-boot/docs/current/reference/html/features.html#features.external-config)
 - [Documentación Oficial de Supabase Connection Pooling](https://supabase.com/docs/guides/database/connecting-to-postgres#connection-pooler)
 

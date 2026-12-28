@@ -3,7 +3,7 @@
 **Proyecto:** DonaTrack (Trabajo Práctico Anual K3002 — UTN FRBA)  
 **Última Actualización:** 9 de Diciembre de 2026  
 **Rama de Trabajo:** `fix/entrega-7-p0` (lista para revisión y merge a `dev`/`main`)  
-**Enunciados de Referencia:** [`DDS-TP-Anual-2026.pdf`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/docs/enunciado/DDS-TP-Anual-2026.pdf) · [`Entrega Final TP Integrador DDS.pdf`](file:///c:/Users/asus/OneDrive/Escritorio/FACULTAD%20MAX/DonaTrack/docs/enunciado/Entrega%20Final%20TP%20Integrador%20DDS.pdf)
+**Enunciados de Referencia:** [`DDS-TP-Anual-2026.pdf`](../../docs/enunciado/DDS-TP-Anual-2026.pdf) · [`Entrega Final TP Integrador DDS.pdf`](../../docs/enunciado/Entrega%20Final%20TP%20Integrador%20DDS.pdf)
 
 ---
 

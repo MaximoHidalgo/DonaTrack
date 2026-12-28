@@ -724,7 +724,7 @@ FROM donaciones.personas p
 JOIN donaciones.personas_juridicas pj ON p.persona_id = pj.persona_juridica_id;
 
 -- Verificar direcciones asociadas
-SELECT p.email, d.calle, d.altura, d.localidad, d.codigo_postal
+SELECT p.email, d.calle, d.altura, d.localidad, d.cp
 FROM donaciones.personas p
 JOIN donaciones.direcciones d ON p.direccion_id = d.direccion_id
 LIMIT 5;

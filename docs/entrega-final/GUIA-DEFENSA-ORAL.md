@@ -24,7 +24,7 @@ Este documento consolida los argumentos técnicos para la defensa oral integrand
 
 ## 1. Puntos Clave de Arquitectura y Diseño (El "Por Qué")
 
-La cátedra evalúa decisiones justificadas y análisis de *trade-offs*, no solo que el sistema "ande" (Decálogo, puntos 3, 4 y 8). Estos son los ejes centrales a defender, apoyados en [`docs/notas/arquitectura.pdf`](../notas/arquitectura.pdf), [`docs/notas/decisiones-arquitectura.md`](../notas/decisiones-arquitectura.md) y [`Justificación Decisiones - DonaTrack - Grupo 7.xlsx`](../notas/Justificación%20Decisiones%20-%20DonaTrack%20-%20Grupo%207.xlsx):
+La cátedra evalúa decisiones justificadas y análisis de *trade-offs*, no solo que el sistema "ande" (Decálogo, puntos 3, 4 y 8). Estos son los ejes centrales a defender, apoyados en [`docs/notas_y_borradores/arquitectura.pdf`](../notas_y_borradores/arquitectura.pdf), [`docs/notas_y_borradores/decisiones-arquitectura.md`](../notas_y_borradores/decisiones-arquitectura.md) y [`Justificación Decisiones - DonaTrack - Grupo 7.xlsx`](../notas_y_borradores/Justificación%20Decisiones%20-%20DonaTrack%20-%20Grupo%207.xlsx):
 
 ### 1.1 Evolución Arquitectónica: Monolito Modular → Microservicios (SOA) + Arquitectura Hexagonal
 - **Por qué no empezamos con microservicios desde el día 1 (E1):** En Entrega 1 elegimos un **monolito modular** en Maven para respetar fronteras lógicas sin pagar latencia de red ni consistencia distribuida antes de madurar el dominio.
@@ -196,7 +196,7 @@ Verificación rigurosa realizada directamente sobre el código fuente actual en 
    - En `donatrack-web`, el botón SSO en `login.html` usa `?mock=true` para demos sin depender de credenciales OAuth externas (el flujo OAuth2 real Google/GitHub corre con `mock=false`).
    - En `donatrack-logistica`, `MongoDataInitializer` está restringido a `@Profile({"local", "dev"})` con `seed-enabled=false` por defecto (no siembra automáticamente en Atlas `prod`, para no pisar datos productivos).
    - En `donatrack-logistica`, `SupabaseS3StorageAdapter` sube a S3 en `prod`, pero en `local` (sin S3) hace fallback a `data:{mime};base64,...` para imágenes $\le 2$ MB.
-6. **Entregable Drive `04-Bocetos-UI`:** Actualmente contiene [`LEEME-Subir-Wireframes-Figma.txt`](../driveFinal/04-Bocetos-UI/LEEME-Subir-Wireframes-Figma.txt). Asegúrense de haber subido los PDFs/PNGs de Figma a la carpeta de Google Drive compartida con el docente y ayudantes.
+6. **Entregable Drive `07-Bocetos-Interfaz-Usuario`:** Actualmente contiene [`README-BOCETOS-UI.md`](07-Bocetos-Interfaz-Usuario/README-BOCETOS-UI.md). Asegúrense de haber subido los PDFs/PNGs de Figma a la carpeta de Google Drive compartida con el docente y ayudantes.
 
 ---
 
@@ -284,8 +284,8 @@ El instructivo de Entrega Final pide explícitamente mostrar **arquitectura, int
 5. **GraphQL + Anti-IDOR:** [`donaciones.graphqls`](../../donatrack-donaciones/src/main/resources/graphql/donaciones.graphqls) y [`DonacionGraphQLController.java`](../../donatrack-donaciones/src/main/java/com/donatrack/donaciones/infrastructure/adapters/in/graphql/DonacionGraphQLController.java).
 6. **Cliente Liviano desacoplado + Rate Limiting:** [`donatrack-web/pom.xml`](../../donatrack-web/pom.xml) (0 deps de BD) + [`RateLimitingFilter.java`](../../donatrack-web/src/main/java/com/donatrack/web/security/RateLimitingFilter.java).
 7. **Seguridad Perimetral e Infraestructura:** [`Caddyfile`](../../Caddyfile), [`compose.yaml`](../../compose.yaml) (healthchecks + `autoheal`) y [`alerts.yml`](../../monitoring/prometheus/alerts.yml).
-8. **Diagramas SVG oficiales:** [`Componentes-Despliegue.svg`](../driveFinal/01-Diagramas/05-Componentes-y-Despliegue/Componentes-Despliegue.svg) y [`Secuencia-EntregaExitosa.svg`](../driveFinal/01-Diagramas/04-Secuencias/Secuencia-EntregaExitosa.svg).
-9. **Evidencia de Testing:** [`Casos-de-Prueba-DonaTrack.pdf`](../driveFinal/05-Casos-de-Prueba/Casos-de-Prueba-DonaTrack.pdf) (62 clases / 408 tests JUnit 5 + 71 requests Bruno).
+8. **Diagramas oficiales:** [`DonaTrack-Diagrama-Componentes-y-Despliegue.png`](04-Diagramas-Secuencia-Componentes-Despliegue/DonaTrack-Diagrama-Componentes-y-Despliegue.png) y [`Secuencia-EntregaExitosa.png`](04-Diagramas-Secuencia-Componentes-Despliegue/Secuencia-EntregaExitosa.png).
+9. **Evidencia de Testing:** [`Casos-de-Prueba-DonaTrack.md`](08-Casos-de-Prueba/Casos-de-Prueba-DonaTrack.md) (suite JUnit 5 + 71 requests Bruno).
 
 ---
 
@@ -294,7 +294,7 @@ El instructivo de Entrega Final pide explícitamente mostrar **arquitectura, int
 Se sugiere dividir la exposición alternando roles para mostrar dominio compartido (por ejemplo, uno conduce arquitectura/backend/observabilidad y el otro frontend/flujo E2E/persistencia).
 
 ### Bloque 1 — Apertura, Contexto y Arquitectura en Diagramas (4 min)
-- **Qué mostrar:** [`Componentes-Despliegue.svg`](../driveFinal/01-Diagramas/05-Componentes-y-Despliegue/Componentes-Despliegue.svg) y tabla de persistencia políglota de `arquitectura.pdf`.
+- **Qué mostrar:** [`DonaTrack-Diagrama-Componentes-y-Despliegue.png`](04-Diagramas-Secuencia-Componentes-Despliegue/DonaTrack-Diagrama-Componentes-y-Despliegue.png) y tabla de persistencia políglota de `arquitectura.pdf`.
 - **Qué decir:**
   1. Problema de UTN Solidaria (falta de trazabilidad desde el depósito hasta la ONG) y cómo DonaTrack resuelve todo el ciclo.
   2. Evolución incremental del TP: empezamos con Monolito Modular (E1), pasamos a 4 microservicios de dominio + RabbitMQ (E2–E4), migramos Logística a MongoDB (E5), agregamos `auth` y `web` SSR (E6) y cerramos con Observabilidad, Seguridad y GraphQL consolidados en **OCI ARM64 + Caddy 2** (E7).
@@ -400,12 +400,12 @@ Mostrar **4 pantallas clave del IDE** (sin scrollear código de relleno):
 ### Documentación del Proyecto Investigada
 - Enunciado oficial TP Anual 2026: [`docs/enunciado/DDS-TP-Anual-2026.pdf`](../enunciado/DDS-TP-Anual-2026.pdf)
 - Instructivo de Entrega Final: [`docs/enunciado/Entrega Final TP Integrador DDS.pdf`](../enunciado/Entrega%20Final%20TP%20Integrador%20DDS.pdf)
-- Memoria de Arquitectura (Entrega 5): [`docs/notas/arquitectura.pdf`](../notas/arquitectura.pdf) y [`docs/notas/arquitectura.md`](../notas/arquitectura.md)
-- Registro de Decisiones de Arquitectura (ADRs Entrega 6): [`docs/notas/decisiones-arquitectura.md`](../notas/decisiones-arquitectura.md)
-- Planilla de Justificación de Decisiones (E1–E5): [`docs/notas/Justificación Decisiones - DonaTrack - Grupo 7.xlsx`](../notas/Justificación%20Decisiones%20-%20DonaTrack%20-%20Grupo%207.xlsx)
+- Memoria de Arquitectura (Entrega 5): [`docs/notas_y_borradores/arquitectura.pdf`](../notas_y_borradores/arquitectura.pdf) y [`docs/notas_y_borradores/arquitectura.md`](../notas_y_borradores/arquitectura.md)
+- Registro de Decisiones de Arquitectura (ADRs Entrega 6): [`docs/notas_y_borradores/decisiones-arquitectura.md`](../notas_y_borradores/decisiones-arquitectura.md)
+- Planilla de Justificación de Decisiones (E1–E5): [`docs/notas_y_borradores/Justificación Decisiones - DonaTrack - Grupo 7.xlsx`](../notas_y_borradores/Justificación%20Decisiones%20-%20DonaTrack%20-%20Grupo%207.xlsx)
 - Guía de Demo E2E y Servicios: [`docs/DEMO-PASO-A-PASO.md`](../DEMO-PASO-A-PASO.md), [`SERVICIOS.md`](../../SERVICIOS.md), [`README.md`](../../README.md), [`PRODUCT.md`](../../PRODUCT.md)
-- Paquete de Entrega Final (`driveFinal/`): [`00-Indice-y-Accesos-DonaTrack.pdf`](../driveFinal/00-Indice-y-Accesos-DonaTrack.pdf), [`Documentacion-API-DonaTrack.pdf`](../driveFinal/02-Documentacion-API/Documentacion-API-DonaTrack.pdf), [`Casos-de-Prueba-DonaTrack.pdf`](../driveFinal/05-Casos-de-Prueba/Casos-de-Prueba-DonaTrack.pdf), [`Guia-Demo-y-Operacion-DonaTrack.pdf`](../driveFinal/06-Otros-Documentos/Guia-Demo-y-Operacion-DonaTrack.pdf)
-- Guías teóricas internas: [`APIGateway.md`](../notas/teorico/arquitectura/APIGateway.md), [`decisiones-arquitectura-incentivos.md`](../notas/teorico/arquitectura/decisiones-arquitectura-incentivos.md), [`Mappers.md`](../notas/teorico/arquitectura/Mappers.md), [`guia-capa-persistencia.md`](../notas/teorico/bases_de_datos/guia-capa-persistencia.md), [`ORM.md`](../notas/teorico/bases_de_datos/ORM.md), [`RabbitMQ.md`](../notas/teorico/infraestructura/RabbitMQ.md), [`seguridad_clave_discord.md`](../notas/teorico/seguridad/seguridad_clave_discord.md), [`guia_pruebas_flujo_logistica.md`](../notas/teorico/testing/guia_pruebas_flujo_logistica.md)
+- Paquete de Entrega Final (`entrega-final/`): [`README-INDICE-ENTREGA-FINAL.md`](README-INDICE-ENTREGA-FINAL.md), [`Documentacion-API-DonaTrack.md`](05-Documentacion-API/Documentacion-API-DonaTrack.md), [`Casos-de-Prueba-DonaTrack.md`](08-Casos-de-Prueba/Casos-de-Prueba-DonaTrack.md), [`DEMO-PASO-A-PASO.md`](08-Casos-de-Prueba/DEMO-PASO-A-PASO.md)
+- Guías teóricas internas: [`APIGateway.md`](../notas_y_borradores/teorico/arquitectura/APIGateway.md), [`decisiones-arquitectura-incentivos.md`](../notas_y_borradores/teorico/arquitectura/decisiones-arquitectura-incentivos.md), [`Mappers.md`](../notas_y_borradores/teorico/arquitectura/Mappers.md), [`guia-capa-persistencia.md`](../notas_y_borradores/teorico/bases_de_datos/guia-capa-persistencia.md), [`ORM.md`](../notas_y_borradores/teorico/bases_de_datos/ORM.md), [`RabbitMQ.md`](../notas_y_borradores/teorico/infraestructura/RabbitMQ.md), [`seguridad_clave_discord.md`](../notas_y_borradores/teorico/seguridad/seguridad_clave_discord.md), [`guia_pruebas_flujo_logistica.md`](../notas_y_borradores/teorico/testing/guia_pruebas_flujo_logistica.md)
 
 ### Código Fuente y Configuración Auditados
 - Descriptores y orquestación: [`pom.xml`](../../pom.xml), [`compose.yaml`](../../compose.yaml), [`Caddyfile`](../../Caddyfile), [`Makefile`](../../Makefile)
