@@ -17,11 +17,14 @@ import org.springframework.mock.web.MockHttpServletRequest;
 
 class DonacionGraphQLEdgeCasesTest {
 
-  private static final String SECRET = "SuperSecretoDonaTrack2026ParaFirmaHS256DebeTenerAlMenos32Bytes!";
+  private static final String SECRET =
+      "SuperSecretoDonaTrack2026ParaFirmaHS256DebeTenerAlMenos32Bytes!";
   private static final String INTERNAL_KEY = "test-internal-key-super-segura-32-bytes";
 
   @Test
-  @DisplayName("Filtro idDonante o categoriaId con formato no-UUID devuelve 0 resultados y no expone toda la BD")
+  @DisplayName(
+      "Filtro idDonante o categoriaId con formato no-UUID devuelve 0 resultados y no expone toda la"
+          + " BD")
   void filtroUuidMalformadoDevuelvePaginaVacia() {
     DonacionJpaRepository repo = mock(DonacionJpaRepository.class);
     MockHttpServletRequest req = new MockHttpServletRequest();
@@ -38,7 +41,8 @@ class DonacionGraphQLEdgeCasesTest {
   }
 
   @Test
-  @DisplayName("Token Bearer inválido o sin identidad no permite enumerar donaciones de otros usuarios")
+  @DisplayName(
+      "Token Bearer inválido o sin identidad no permite enumerar donaciones de otros usuarios")
   void tokenInvalidoDevuelvePaginaVacia() {
     DonacionJpaRepository repo = mock(DonacionJpaRepository.class);
     MockHttpServletRequest req = new MockHttpServletRequest();
@@ -68,5 +72,47 @@ class DonacionGraphQLEdgeCasesTest {
     verify(repo).buscarConFiltrosPaginados(any(), any(), any(), captor.capture());
     assertEquals(0, captor.getValue().getPageNumber());
     assertEquals(50, captor.getValue().getPageSize());
+
+    // Cota inferior tamanio <= 0 se sanea a 1
+    ctrl.donaciones(null, null, null, 0, 0);
+    verify(repo, times(2)).buscarConFiltrosPaginados(any(), any(), any(), captor.capture());
+    assertEquals(1, captor.getValue().getPageSize());
+  }
+
+  @Test
+  @DisplayName(
+      "Fail-Closed Anti-IDOR: Token inválido o ausente en prod lanza AccessDeniedException en"
+          + " donacion(id) y estadisticasDonante")
+  void tokenInvalidoOAusenteEnProdBloqueaDonacionPorIdYEstadisticas() {
+    DonacionJpaRepository repo = mock(DonacionJpaRepository.class);
+    java.util.UUID donacionId = java.util.UUID.randomUUID();
+    var entity =
+        new com.donatrack.donaciones.infrastructure.adapters.out.persistence.entities
+            .DonacionEntity();
+    entity.setId(donacionId);
+    when(repo.buscarPorIdConBienes(donacionId)).thenReturn(java.util.Optional.of(entity));
+
+    MockHttpServletRequest reqInvalido = new MockHttpServletRequest();
+    reqInvalido.addHeader("Authorization", "Bearer token.corrupto.invalido");
+    DonacionGraphQLController ctrlTokenInvalido =
+        new DonacionGraphQLController(repo, reqInvalido, SECRET, INTERNAL_KEY, false);
+
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.security.access.AccessDeniedException.class,
+        () -> ctrlTokenInvalido.donacion(donacionId.toString()));
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.security.access.AccessDeniedException.class,
+        () -> ctrlTokenInvalido.estadisticasDonante(donacionId.toString()));
+
+    MockHttpServletRequest reqSinTokenProd = new MockHttpServletRequest();
+    DonacionGraphQLController ctrlProd =
+        new DonacionGraphQLController(repo, reqSinTokenProd, SECRET, INTERNAL_KEY, true);
+
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.security.access.AccessDeniedException.class,
+        () -> ctrlProd.donacion(donacionId.toString()));
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.security.access.AccessDeniedException.class,
+        () -> ctrlProd.estadisticasDonante(donacionId.toString()));
   }
 }

@@ -50,7 +50,7 @@ public class ImportadorCSV implements ImportadorStrategy {
       if (encabezado == null) {
         return;
       }
-      String separador = detectarSeparador(encabezado);
+      char sepChar = detectarSeparador(encabezado);
 
       String linea;
       while ((linea = br.readLine()) != null) {
@@ -58,12 +58,12 @@ public class ImportadorCSV implements ImportadorStrategy {
         if (linea.isBlank()) {
           continue;
         }
-        String[] datos = linea.split(separador, -1);
+        String[] datos = parsearLineaCsv(linea, sepChar);
         if (datos.length < 5) {
           omitidos++;
           continue;
         }
-        String email = datos[4] != null ? datos[4].trim() : "";
+        String email = datos[4] != null ? datos[4].trim().toLowerCase(java.util.Locale.ROOT) : "";
         if (email.isEmpty()) {
           omitidos++;
           continue;
@@ -71,11 +71,11 @@ public class ImportadorCSV implements ImportadorStrategy {
         datos[4] = email;
 
         try {
+          Persona datosNuevos = personaFactory.crearDesdeCSV(datos);
           Optional<Persona> personaExistenteOpt = personaRepository.buscarPorEmail(email);
 
           if (personaExistenteOpt.isPresent()) {
             Persona personaExistente = personaExistenteOpt.get();
-            Persona datosNuevos = personaFactory.crearDesdeCSV(datos);
 
             java.util.Map<String, Object> map = new java.util.HashMap<>();
             map.put("contacto", datosNuevos.getContacto());
@@ -92,17 +92,16 @@ public class ImportadorCSV implements ImportadorStrategy {
             personaRepository.guardar(personaExistente);
             actualizados++;
           } else {
-            Persona nuevaPersona = personaFactory.crearDesdeCSV(datos);
-            if (nuevaPersona.getRoles().isEmpty()) {
+            if (datosNuevos.getRoles().isEmpty()) {
               com.donatrack.donaciones.domain.entities.roles.Donante rolDonante =
                   new com.donatrack.donaciones.domain.entities.roles.Donante();
               rolDonante.setFechaAlta(java.time.LocalDate.now());
-              nuevaPersona.agregarRol(rolDonante);
+              datosNuevos.agregarRol(rolDonante);
             }
-            personaRepository.guardar(nuevaPersona);
+            personaRepository.guardar(datosNuevos);
             creados++;
           }
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
           omitidos++;
           log.warn("Fila CSV {} omitida por formato inválido: {}", numeroLinea, ex.getMessage());
         }
@@ -117,10 +116,47 @@ public class ImportadorCSV implements ImportadorStrategy {
     }
   }
 
-  private String detectarSeparador(String encabezado) {
+  private char detectarSeparador(String encabezado) {
     String limpio = encabezado.replaceAll("^\\uFEFF", "");
-    long comas = limpio.chars().filter(c -> c == ',').count();
-    long puntoYComa = limpio.chars().filter(c -> c == ';').count();
-    return puntoYComa > comas ? ";" : ",";
+    int comas = 0;
+    int puntoYComa = 0;
+    boolean enComillas = false;
+    for (int i = 0; i < limpio.length(); i++) {
+      char c = limpio.charAt(i);
+      if (c == '"') {
+        enComillas = !enComillas;
+      } else if (!enComillas) {
+        if (c == ',') {
+          comas++;
+        } else if (c == ';') {
+          puntoYComa++;
+        }
+      }
+    }
+    return puntoYComa > comas ? ';' : ',';
+  }
+
+  static String[] parsearLineaCsv(String linea, char separador) {
+    java.util.List<String> campos = new java.util.ArrayList<>();
+    StringBuilder actual = new StringBuilder();
+    boolean enComillas = false;
+    for (int i = 0; i < linea.length(); i++) {
+      char c = linea.charAt(i);
+      if (c == '"') {
+        if (enComillas && i + 1 < linea.length() && linea.charAt(i + 1) == '"') {
+          actual.append('"');
+          i++;
+        } else {
+          enComillas = !enComillas;
+        }
+      } else if (c == separador && !enComillas) {
+        campos.add(actual.toString().trim());
+        actual.setLength(0);
+      } else {
+        actual.append(c);
+      }
+    }
+    campos.add(actual.toString().trim());
+    return campos.toArray(new String[0]);
   }
 }

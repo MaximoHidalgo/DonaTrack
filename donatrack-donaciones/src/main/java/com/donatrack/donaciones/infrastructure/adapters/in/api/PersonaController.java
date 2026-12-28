@@ -1,6 +1,7 @@
 package com.donatrack.donaciones.infrastructure.adapters.in.api;
 
 import com.donatrack.common.dto.ErrorResponse;
+import com.donatrack.common.infrastructure.security.JwtClaimsExtractor;
 import com.donatrack.donaciones.application.ports.out.PersonaRepository;
 import com.donatrack.donaciones.domain.entities.donacion.Archivo;
 import com.donatrack.donaciones.domain.entities.persona.Contacto;
@@ -14,11 +15,15 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +36,16 @@ public class PersonaController {
 
   private final PersonaRepository personaRepository;
 
+  @Value(
+      "${donatrack.jwt-secret:${JWT_SECRET:SuperSecretoDonaTrack2026ParaFirmaHS256DebeTenerAlMenos32Bytes!}}")
+  private String jwtSecret = "SuperSecretoDonaTrack2026ParaFirmaHS256DebeTenerAlMenos32Bytes!";
+
+  @Value("${donatrack.internal-api-key:${INTERNAL_API_KEY:donatrack-internal-key-change-in-prod}}")
+  private String internalApiKey = "donatrack-internal-key-change-in-prod";
+
+  @Value("${donatrack.security.enabled:false}")
+  private boolean securityEnabled = false;
+
   public PersonaController(PersonaRepository personaRepository) {
     this.personaRepository = personaRepository;
   }
@@ -38,7 +53,8 @@ public class PersonaController {
   @Operation(
       summary = "Crear persona",
       description =
-          "Registra una nueva persona en el sistema. Debe incluir el campo 'tipo' ('HUMANA' o 'JURIDICA')")
+          "Registra una nueva persona en el sistema. Debe incluir el campo 'tipo' ('HUMANA' o"
+              + " 'JURIDICA')")
   @ApiResponse(responseCode = "200", description = "Persona creada")
   @ApiResponse(
       responseCode = "400",
@@ -85,15 +101,46 @@ public class PersonaController {
     return ResponseEntity.ok("CSV procesado e importado con éxito a la base de datos.");
   }
 
+  public ResponseEntity<List<PersonaDTO>> obtenerTodas() {
+    return obtenerTodas(null);
+  }
+
   @Operation(summary = "Listar personas", description = "Obtiene todas las personas registradas")
   @ApiResponse(responseCode = "200", description = "Lista de personas")
   @GetMapping
-  public ResponseEntity<List<PersonaDTO>> obtenerTodas() {
+  public ResponseEntity<List<PersonaDTO>> obtenerTodas(HttpServletRequest request) {
+    if (request != null
+        && !JwtClaimsExtractor.esAdminOInternalService(request, internalApiKey, jwtSecret)) {
+      Optional<UUID> callerUserIdOpt = JwtClaimsExtractor.extraerUserId(request, jwtSecret);
+      Optional<UUID> callerPersonaIdOpt = JwtClaimsExtractor.extraerPersonaId(request, jwtSecret);
+      if (callerUserIdOpt.isEmpty() && callerPersonaIdOpt.isEmpty()) {
+        if (securityEnabled || request.getHeader("Authorization") != null) {
+          return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+      } else {
+        UUID callerUserId = callerUserIdOpt.orElseGet(callerPersonaIdOpt::get);
+        UUID callerPersonaId = callerPersonaIdOpt.orElse(callerUserId);
+        List<PersonaDTO> propias =
+            personaRepository.obtenerTodas().stream()
+                .filter(
+                    p ->
+                        p.getId() != null
+                            && (p.getId().equals(callerPersonaId)
+                                || p.getId().equals(callerUserId)))
+                .map(PersonaDtoMapper::toDto)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(propias);
+      }
+    }
     List<PersonaDTO> dtos =
         personaRepository.obtenerTodas().stream()
             .map(PersonaDtoMapper::toDto)
             .collect(Collectors.toList());
     return ResponseEntity.ok(dtos);
+  }
+
+  public ResponseEntity<PersonaDTO> obtenerPersona(UUID id) {
+    return obtenerPersona(id, null);
   }
 
   @Operation(
@@ -109,11 +156,19 @@ public class PersonaController {
       description = "Persona no encontrada",
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @GetMapping("/{id}")
-  public ResponseEntity<PersonaDTO> obtenerPersona(@PathVariable UUID id) {
+  public ResponseEntity<PersonaDTO> obtenerPersona(
+      @PathVariable UUID id, HttpServletRequest request) {
+    if (!esTitularOAdmin(id, request)) {
+      return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+    }
     return personaRepository
         .buscarPorId(id)
         .map(p -> ResponseEntity.ok(PersonaDtoMapper.toDto(p)))
         .orElse(ResponseEntity.notFound().build());
+  }
+
+  public ResponseEntity<PersonaDTO> actualizarPersona(UUID id, Map<String, Object> datosNuevos) {
+    return actualizarPersona(id, datosNuevos, null);
   }
 
   @Operation(
@@ -130,7 +185,12 @@ public class PersonaController {
       content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
   @PutMapping("/{id}")
   public ResponseEntity<PersonaDTO> actualizarPersona(
-      @PathVariable UUID id, @RequestBody Map<String, Object> datosNuevos) {
+      @PathVariable UUID id,
+      @RequestBody Map<String, Object> datosNuevos,
+      HttpServletRequest request) {
+    if (!esTitularOAdmin(id, request)) {
+      return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+    }
     return personaRepository
         .buscarPorId(id)
         .map(
@@ -186,5 +246,20 @@ public class PersonaController {
   public ResponseEntity<Void> eliminarPersona(@PathVariable UUID id) {
     personaRepository.eliminarPorId(id);
     return ResponseEntity.noContent().build();
+  }
+
+  private boolean esTitularOAdmin(UUID id, HttpServletRequest request) {
+    if (request == null
+        || JwtClaimsExtractor.esAdminOInternalService(request, internalApiKey, jwtSecret)) {
+      return true;
+    }
+    Optional<UUID> callerUserIdOpt = JwtClaimsExtractor.extraerUserId(request, jwtSecret);
+    Optional<UUID> callerPersonaIdOpt = JwtClaimsExtractor.extraerPersonaId(request, jwtSecret);
+    if (callerUserIdOpt.isEmpty() && callerPersonaIdOpt.isEmpty()) {
+      return !securityEnabled && request.getHeader("Authorization") == null;
+    }
+    UUID callerUserId = callerUserIdOpt.orElseGet(callerPersonaIdOpt::get);
+    UUID callerPersonaId = callerPersonaIdOpt.orElse(callerUserId);
+    return id != null && (id.equals(callerPersonaId) || id.equals(callerUserId));
   }
 }

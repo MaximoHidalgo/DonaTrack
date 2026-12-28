@@ -2,6 +2,7 @@ package com.donatrack.donaciones.infrastructure.adapters.in.api;
 
 import com.donatrack.common.dto.ActividadDonacionDTO;
 import com.donatrack.common.dto.ErrorResponse;
+import com.donatrack.common.infrastructure.security.JwtClaimsExtractor;
 import com.donatrack.donaciones.application.ports.in.BeneficiarioResponseDTO;
 import com.donatrack.donaciones.application.ports.in.CambioEstadoRequestDTO;
 import com.donatrack.donaciones.application.ports.in.CargaBienesRequestDTO;
@@ -27,7 +28,6 @@ import com.donatrack.donaciones.domain.entities.roles.Beneficiario;
 import com.donatrack.donaciones.domain.services.MatchmakerService;
 import com.donatrack.donaciones.infrastructure.adapters.out.client.IncentivoClient;
 import com.donatrack.donaciones.infrastructure.adapters.out.persistence.repositories.SolicitudOngJpaRepository;
-import com.donatrack.common.infrastructure.security.JwtClaimsExtractor;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -71,9 +71,11 @@ public class DonacionController {
       "${donatrack.jwt-secret:${JWT_SECRET:SuperSecretoDonaTrack2026ParaFirmaHS256DebeTenerAlMenos32Bytes!}}")
   private String jwtSecret = "SuperSecretoDonaTrack2026ParaFirmaHS256DebeTenerAlMenos32Bytes!";
 
-  @Value(
-      "${donatrack.internal-api-key:${INTERNAL_API_KEY:donatrack-internal-key-change-in-prod}}")
+  @Value("${donatrack.internal-api-key:${INTERNAL_API_KEY:donatrack-internal-key-change-in-prod}}")
   private String internalApiKey = "donatrack-internal-key-change-in-prod";
+
+  @Value("${donatrack.security.enabled:false}")
+  private boolean securityEnabled = false;
 
   public DonacionController(
       MatchmakerService matchmakerService,
@@ -191,14 +193,38 @@ public class DonacionController {
     return ResponseEntity.ok(recepcion);
   }
 
+  public ResponseEntity<List<java.util.Map<String, Object>>> listarDonaciones(
+      String estado, UUID idDonante) {
+    return listarDonaciones(estado, idDonante, null);
+  }
+
   @Operation(
       summary = "Listar donaciones registradas",
       description =
-          "Devuelve el listado de donaciones con su estado actual, bienes, categoría, donante y entidad asignada")
+          "Devuelve el listado de donaciones con su estado actual, bienes, categoría, donante y"
+              + " entidad asignada")
   @GetMapping("/donaciones")
   public ResponseEntity<List<java.util.Map<String, Object>>> listarDonaciones(
       @RequestParam(name = "estado", required = false) String estado,
-      @RequestParam(name = "idDonante", required = false) UUID idDonante) {
+      @RequestParam(name = "idDonante", required = false) UUID idDonante,
+      HttpServletRequest request) {
+    UUID filtroCallerUserId = null;
+    UUID filtroCallerPersonaId = null;
+    boolean restringirPorTitularidad = false;
+    if (request != null
+        && !JwtClaimsExtractor.esAdminOInternalService(request, internalApiKey, jwtSecret)) {
+      Optional<UUID> callerUserIdOpt = JwtClaimsExtractor.extraerUserId(request, jwtSecret);
+      Optional<UUID> callerPersonaIdOpt = JwtClaimsExtractor.extraerPersonaId(request, jwtSecret);
+      if (callerUserIdOpt.isEmpty() && callerPersonaIdOpt.isEmpty()) {
+        if (securityEnabled || request.getHeader("Authorization") != null) {
+          return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+      } else {
+        restringirPorTitularidad = true;
+        filtroCallerUserId = callerUserIdOpt.orElseGet(callerPersonaIdOpt::get);
+        filtroCallerPersonaId = callerPersonaIdOpt.orElse(filtroCallerUserId);
+      }
+    }
     List<Donacion> base;
     if (estado != null && !estado.isBlank()) {
       try {
@@ -235,6 +261,21 @@ public class DonacionController {
           (infoDonante != null && infoDonante.length >= 1 && infoDonante[0] != null)
               ? UUID.fromString(infoDonante[0])
               : resolverPersonaDonanteId(d.getId());
+      if (restringirPorTitularidad) {
+        UUID benId =
+            (d.getEntidadAsignada() != null && d.getEntidadAsignada().getId() != null)
+                ? d.getEntidadAsignada().getId()
+                : null;
+        boolean esDelCaller =
+            (donanteRealId != null
+                    && (donanteRealId.equals(filtroCallerPersonaId)
+                        || donanteRealId.equals(filtroCallerUserId)))
+                || (benId != null
+                    && (benId.equals(filtroCallerPersonaId) || benId.equals(filtroCallerUserId)));
+        if (!esDelCaller) {
+          continue;
+        }
+      }
       if (idDonante != null && !idDonante.equals(donanteRealId)) {
         continue;
       }
@@ -467,7 +508,8 @@ public class DonacionController {
         try {
           String[] destino =
               com.donatrack.donaciones.application.usecases.AsignacionBatchJob
-                  .resolverDireccionDestino(beneficiario, personaRepository, solicitudOngRepository);
+                  .resolverDireccionDestino(
+                      beneficiario, personaRepository, solicitudOngRepository);
           double sumaCantidad =
               donacion.getBienes() != null
                   ? donacion.getBienes().stream().mapToDouble(b -> b.getCantidad()).sum()
@@ -521,8 +563,7 @@ public class DonacionController {
         donacionRepository.guardar(donacion);
       }
       if (!donacion.getBienes().isEmpty()) {
-        double sumaBienes =
-            donacion.getBienes().stream().mapToDouble(b -> b.getCantidad()).sum();
+        double sumaBienes = donacion.getBienes().stream().mapToDouble(b -> b.getCantidad()).sum();
         cantidadBienes =
             sumaBienes > 0
                 ? (int) Math.max(1, Math.round(sumaBienes))
@@ -547,7 +588,8 @@ public class DonacionController {
   @Operation(
       summary = "Sugerir beneficiarios (matchmaking)",
       description =
-          "Ejecuta el algoritmo de matchmaking para sugerir beneficiarios compatibles con la donación")
+          "Ejecuta el algoritmo de matchmaking para sugerir beneficiarios compatibles con la"
+              + " donación")
   @ApiResponse(responseCode = "200", description = "Lista de beneficiarios sugeridos")
   @ApiResponse(
       responseCode = "400",
@@ -587,7 +629,8 @@ public class DonacionController {
   @Operation(
       summary = "Ejecutar asignación masiva (Batch Matchmaking)",
       description =
-          "Ejecuta el motor de matchmaking sobre todas las donaciones actualmente en estado EN_DEPOSITO")
+          "Ejecuta el motor de matchmaking sobre todas las donaciones actualmente en estado"
+              + " EN_DEPOSITO")
   @PostMapping("/donaciones/matchmaking/batch")
   public ResponseEntity<java.util.Map<String, String>> ejecutarMatchmakingBatch() {
     if (asignacionBatchJob != null) {
@@ -686,7 +729,8 @@ public class DonacionController {
   @Operation(
       summary = "Ejecutar asignación batch",
       description =
-          "Ejecuta el proceso batch de asignación automática de donaciones en depósito a beneficiarios")
+          "Ejecuta el proceso batch de asignación automática de donaciones en depósito a"
+              + " beneficiarios")
   @ApiResponse(responseCode = "200", description = "Proceso de asignación ejecutado")
   @ApiResponse(
       responseCode = "500",
