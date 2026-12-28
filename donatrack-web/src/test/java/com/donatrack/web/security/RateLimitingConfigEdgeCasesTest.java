@@ -11,7 +11,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 class RateLimitingConfigEdgeCasesTest {
 
   @Test
-  @DisplayName("Cambio de config requests-per-minute=0 o negativo sanea a 1 rpm sin lanzar HTTP 500")
+  @DisplayName(
+      "Cambio de config requests-per-minute=0 o negativo sanea a 1 rpm sin lanzar HTTP 500")
   void configRpmCeroONegativoSaneaA1Rpm() throws Exception {
     RateLimitingFilter filterCero = new RateLimitingFilter(true, 0);
     RateLimitingFilter filterNeg = new RateLimitingFilter(true, -15);
@@ -28,12 +29,18 @@ class RateLimitingConfigEdgeCasesTest {
     filterCero.doFilter(req1, res2, passThrough);
     assertEquals(429, res2.getStatus());
 
-    // Negativo tampoco crashea con IllegalArgumentException de Bucket4j
+    // Negativo tampoco crashea con IllegalArgumentException de Bucket4j y bloquea la 2da request
     MockHttpServletRequest reqNeg = new MockHttpServletRequest("GET", "/");
     reqNeg.setRemoteAddr("10.0.0.2");
     MockHttpServletResponse resNeg = new MockHttpServletResponse();
     filterNeg.doFilter(reqNeg, resNeg, passThrough);
     assertEquals(200, resNeg.getStatus());
+    assertEquals("1", resNeg.getHeader("X-Rate-Limit-Limit"));
+
+    MockHttpServletResponse resNeg2 = new MockHttpServletResponse();
+    filterNeg.doFilter(reqNeg, resNeg2, passThrough);
+    assertEquals(429, resNeg2.getStatus());
+    assertEquals("0", resNeg2.getHeader("X-Rate-Limit-Remaining"));
   }
 
   @Test

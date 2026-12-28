@@ -32,7 +32,9 @@ class WebObservabilityMdcAndEntropiaTest {
   }
 
   @Test
-  @DisplayName("WebObservabilityMdcFilter: Registra el username del JWT autenticado en MDC y limpia al finalizar")
+  @DisplayName(
+      "WebObservabilityMdcFilter: Registra el username del JWT autenticado en MDC y limpia al"
+          + " finalizar")
   void debeRegistrarUsernameRealEnMdcParaUsuarioAutenticado() throws Exception {
     Jwt jwt =
         Jwt.withTokenValue("mock-jwt")
@@ -84,7 +86,36 @@ class WebObservabilityMdcAndEntropiaTest {
   }
 
   @Test
-  @DisplayName("WebCredencialesEntropiaValidator: Bloquea arranque en prod con claves por defecto o cortas")
+  @DisplayName(
+      "WebObservabilityMdcFilter: Regenera UUID si X-Request-Id solo tiene símbolos y limpia MDC"
+          + " ante excepción")
+  void debeRegenerarRequestIdConSoloSimbolosYLimpiarMdcAnteExcepcion() {
+    WebObservabilityMdcFilter filter = new WebObservabilityMdcFilter();
+    MockHttpServletRequest req = new MockHttpServletRequest("GET", "/");
+    req.addHeader("X-Request-Id", "$$$###@@@");
+    MockHttpServletResponse res = new MockHttpServletResponse();
+
+    assertThrows(
+        RuntimeException.class,
+        () ->
+            filter.doFilter(
+                req,
+                res,
+                (r, s) -> {
+                  throw new RuntimeException("Fallo simulado downstream");
+                }));
+
+    String generatedHeader = res.getHeader("X-Request-Id");
+    assertNotNull(generatedHeader);
+    org.junit.jupiter.api.Assertions.assertFalse(generatedHeader.isBlank());
+    assertNull(MDC.get("requestId"));
+    assertNull(MDC.get("user"));
+    assertNull(MDC.get("sessionId"));
+  }
+
+  @Test
+  @DisplayName(
+      "WebCredencialesEntropiaValidator: Bloquea arranque en prod con claves por defecto o cortas")
   void debeRechazarClavesInsegurasEnProd() {
     MockEnvironment prodEnv = new MockEnvironment().withProperty("spring.profiles.active", "prod");
     prodEnv.setActiveProfiles("prod");
@@ -102,6 +133,23 @@ class WebObservabilityMdcAndEntropiaTest {
             "UnaClaveInternaProductivaMuySeguraDeMasDe32Caracteres2026!",
             WebCredencialesEntropiaValidator.DEFAULT_JWT_SECRET);
     assertThrows(IllegalStateException.class, defaultJwt::validarCredenciales);
+
+    WebCredencialesEntropiaValidator claveCorta =
+        new WebCredencialesEntropiaValidator(
+            prodEnv, "clave-corta-16b", "UnaClaveJwtProductivaMuySeguraDeMasDe32Caracteres2026!");
+    assertThrows(IllegalStateException.class, claveCorta::validarCredenciales);
+
+    WebCredencialesEntropiaValidator claveEspacios =
+        new WebCredencialesEntropiaValidator(
+            prodEnv, "UnaClaveInternaProductivaMuySeguraDeMasDe32Caracteres2026!", " ".repeat(40));
+    assertThrows(IllegalStateException.class, claveEspacios::validarCredenciales);
+
+    WebCredencialesEntropiaValidator bajaEntropia =
+        new WebCredencialesEntropiaValidator(
+            prodEnv,
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "UnaClaveJwtProductivaMuySeguraDeMasDe32Caracteres2026!");
+    assertThrows(IllegalStateException.class, bajaEntropia::validarCredenciales);
 
     WebCredencialesEntropiaValidator validProd =
         new WebCredencialesEntropiaValidator(

@@ -115,7 +115,8 @@ class RateLimitingFilterTest {
 
     @Test
     @DisplayName(
-        "Petición N+1 retorna 429 Too Many Requests con Retry-After y campos error, message y mensaje")
+        "Petición N+1 retorna 429 Too Many Requests con Retry-After y campos error, message y"
+            + " mensaje")
     void peticionNMasUnoRetorna429ConJson() throws Exception {
       String ip = "10.0.0.99";
 
@@ -124,11 +125,11 @@ class RateLimitingFilterTest {
         mockMvc
             .perform(
                 get("/api/recurso")
-                  .with(
-                      req -> {
-                        req.setRemoteAddr(ip);
-                        return req;
-                      }))
+                    .with(
+                        req -> {
+                          req.setRemoteAddr(ip);
+                          return req;
+                        }))
             .andExpect(status().isOk());
       }
 
@@ -239,7 +240,9 @@ class RateLimitingFilterTest {
     }
 
     @Test
-    @DisplayName("Rutas especiales (/slds-icons/, /error, /healthcheck, /favicon.ico, /js/) están exentas de limitación")
+    @DisplayName(
+        "Rutas especiales (/slds-icons/, /error, /healthcheck, /favicon.ico, /js/) están exentas de"
+            + " limitación")
     void rutasEspecialesExentasDeLimitacion() {
       MockHttpServletRequest reqHealth = new MockHttpServletRequest("GET", "/healthcheck");
       reqHealth.setServletPath("/healthcheck");
@@ -274,11 +277,15 @@ class RateLimitingFilterTest {
   class ResolucionIpXForwardedFor {
 
     @Test
-    @DisplayName("Sanitiza lista de proxies en X-Forwarded-For tomando la primera IP")
-    void sanitizaListaXForwardedForTomandoPrimeraIp() throws Exception {
-      String rawHeader = "203.0.113.195, 70.41.3.18, 150.172.238.178";
+    @DisplayName(
+        "Resuelve IP real del cliente desde proxy confiable ignorando saltos internos e IPs"
+            + " falsificadas a la izquierda")
+    void sanitizaListaXForwardedForAntiSpoofing() throws Exception {
+      // Atacante inyecta IP falsa a la izquierda (70.41.3.18), Caddy añade IP real (203.0.113.195)
+      // y pasa por salto interno (172.18.0.5)
+      String rawHeader = "70.41.3.18, 203.0.113.195, 172.18.0.5";
 
-      // Agotar 3 tokens usando la cabecera
+      // Agotar 3 tokens para la IP real 203.0.113.195
       for (int i = 0; i < 3; i++) {
         mockMvc
             .perform(
@@ -292,11 +299,12 @@ class RateLimitingFilterTest {
             .andExpect(status().isOk());
       }
 
-      // La petición 4 con la misma IP cliente primaria debe fallar y tener Retry-After
+      // La petición 4 cambiando la IP falsificada de la izquierda sigue bloqueando a 203.0.113.195
+      // con 429
       mockMvc
           .perform(
               get("/api/recurso")
-                  .header("X-Forwarded-For", "203.0.113.195, 10.0.0.2")
+                  .header("X-Forwarded-For", "150.172.238.178, 203.0.113.195, 10.0.0.2")
                   .with(
                       req -> {
                         req.setRemoteAddr("10.0.0.1");
@@ -305,11 +313,11 @@ class RateLimitingFilterTest {
           .andExpect(status().isTooManyRequests())
           .andExpect(header().exists("Retry-After"));
 
-      // Otra IP primaria a través del mismo proxy debe tener su cuota completa
+      // Otra IP real distinta a través del mismo proxy mantiene su cuota completa
       mockMvc
           .perform(
               get("/api/recurso")
-                  .header("X-Forwarded-For", "198.51.100.44, 70.41.3.18")
+                  .header("X-Forwarded-For", "198.51.100.44, 10.0.0.2")
                   .with(
                       req -> {
                         req.setRemoteAddr("10.0.0.1");
@@ -336,7 +344,8 @@ class RateLimitingFilterTest {
     }
 
     @Test
-    @DisplayName("Fallback seguro a 'unknown' si X-Forwarded-For y getRemoteAddr son nulos o blancos")
+    @DisplayName(
+        "Fallback seguro a 'unknown' si X-Forwarded-For y getRemoteAddr son nulos o blancos")
     void fallbackASeguroUnknownSiAmbosNulos() throws Exception {
       mockMvc
           .perform(

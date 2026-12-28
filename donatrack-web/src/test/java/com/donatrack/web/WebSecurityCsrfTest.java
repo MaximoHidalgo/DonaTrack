@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.donatrack.web.gateway.AuthGateway;
+import com.donatrack.web.gateway.ChatbotGateway;
 import com.donatrack.web.gateway.DonacionesGateway;
 import com.donatrack.web.gateway.IncentivosGateway;
 import com.donatrack.web.gateway.LogisticaGateway;
@@ -60,6 +61,8 @@ class WebSecurityCsrfTest {
 
   @MockitoBean private SolicitudOngService solicitudOngService;
 
+  @MockitoBean private ChatbotGateway chatbotGateway;
+
   private Cookie obtenerCsrfCookie() throws Exception {
     MvcResult loginResult = mockMvc.perform(get("/login")).andExpect(status().isOk()).andReturn();
     Cookie xsrfCookie = loginResult.getResponse().getCookie("XSRF-TOKEN");
@@ -80,20 +83,21 @@ class WebSecurityCsrfTest {
   }
 
   @Test
-  @DisplayName("POST /api/public/chatbot con token CSRF en cabecera X-XSRF-TOKEN supera CSRF")
+  @DisplayName(
+      "POST /api/public/chatbot con token CSRF en cabecera X-XSRF-TOKEN supera CSRF y responde 200")
   void testChatbotConCsrfNoRetorna403() throws Exception {
     Cookie xsrfCookie = obtenerCsrfCookie();
+    when(chatbotGateway.enviarMensaje(anyMap()))
+        .thenReturn(Map.of("mode", "bot", "respuesta", "Respuesta simulada sin red"));
 
-    MvcResult res =
-        mockMvc
-            .perform(
-                post("/api/public/chatbot")
-                    .cookie(xsrfCookie)
-                    .header("X-XSRF-TOKEN", xsrfCookie.getValue())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"mensaje\":\"hola\"}"))
-            .andReturn();
-    assertNotEquals(403, res.getResponse().getStatus());
+    mockMvc
+        .perform(
+            post("/api/public/chatbot")
+                .cookie(xsrfCookie)
+                .header("X-XSRF-TOKEN", xsrfCookie.getValue())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"mensaje\":\"hola\"}"))
+        .andExpect(status().isOk());
   }
 
   @Test
@@ -187,7 +191,8 @@ class WebSecurityCsrfTest {
 
   @Test
   @DisplayName(
-      "GET /api/notificaciones/mis-alertas sin autenticación pasa filtro de seguridad y retorna 200 OK con lista vacía")
+      "GET /api/notificaciones/mis-alertas sin autenticación pasa filtro de seguridad y retorna 200"
+          + " OK con lista vacía")
   void testNotificacionesSinAuthRetorna200Vacio() throws Exception {
     mockMvc
         .perform(get("/api/notificaciones/mis-alertas"))
@@ -206,14 +211,16 @@ class WebSecurityCsrfTest {
 
   @Test
   @DisplayName(
-      "GET en ruta no declarada /api/ruta-inexistente-no-declarada sin autenticación es bloqueada con 403 por política Default Deny")
+      "GET en ruta no declarada /api/ruta-inexistente-no-declarada sin autenticación es bloqueada"
+          + " con 403 por política Default Deny")
   void testRutaNoDeclaradaSinAutenticacionRetorna403PorDefaultDeny() throws Exception {
     mockMvc.perform(get("/api/ruta-inexistente-no-declarada")).andExpect(status().isForbidden());
   }
 
   @Test
   @DisplayName(
-      "GET /login incluye cabeceras OWASP (CSP, X-Frame-Options, nosniff) y X-Request-Id de trazabilidad")
+      "GET /login incluye cabeceras OWASP (CSP, X-Frame-Options, nosniff) y X-Request-Id de"
+          + " trazabilidad")
   void testSecurityAndObservabilityHeadersPresent() throws Exception {
     MvcResult res = mockMvc.perform(get("/login")).andExpect(status().isOk()).andReturn();
     assertNotNull(res.getResponse().getHeader("Content-Security-Policy"));

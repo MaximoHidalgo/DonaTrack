@@ -37,6 +37,9 @@ public class WebObservabilityMdcFilter extends OncePerRequestFilter {
       requestId = UUID.randomUUID().toString();
     } else {
       requestId = requestId.replaceAll("[^a-zA-Z0-9\\-_.]", "");
+      if (requestId.isBlank()) {
+        requestId = UUID.randomUUID().toString();
+      }
     }
 
     String user = resolverUsuarioAutenticado();
@@ -48,17 +51,17 @@ public class WebObservabilityMdcFilter extends OncePerRequestFilter {
       sessionId = rawId.length() > 8 ? rawId.substring(0, 8) : rawId;
     }
 
-    MDC.put("requestId", requestId);
-    MDC.put("user", user);
-    MDC.put("sessionId", sessionId);
-
-    response.setHeader(HEADER_REQUEST_ID, requestId);
-    String traceId = MDC.get("traceId");
-    if (traceId != null && !traceId.isBlank()) {
-      response.setHeader(HEADER_TRACE_ID, traceId);
-    }
-
     try {
+      MDC.put("requestId", requestId);
+      MDC.put("user", user);
+      MDC.put("sessionId", sessionId);
+
+      response.setHeader(HEADER_REQUEST_ID, requestId);
+      String traceId = MDC.get("traceId");
+      if (traceId != null && !traceId.isBlank()) {
+        response.setHeader(HEADER_TRACE_ID, traceId);
+      }
+
       filterChain.doFilter(request, response);
     } finally {
       MDC.remove("requestId");

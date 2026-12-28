@@ -34,9 +34,11 @@ public class WebSecurityConfig {
   @Bean
   public SecurityFilterChain filterChain(
       HttpSecurity http, WebObservabilityMdcFilter webObservabilityMdcFilter) throws Exception {
+    CookieCsrfTokenRepository csrfRepo = CookieCsrfTokenRepository.withHttpOnlyFalse();
+    csrfRepo.setCookieCustomizer(cookie -> cookie.sameSite("Lax"));
     http.csrf(
             csrf ->
-                csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                csrf.csrfTokenRepository(csrfRepo)
                     .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
         .securityContext(sc -> sc.securityContextRepository(securityContextRepository()))
         .addFilterAfter(webObservabilityMdcFilter, SecurityContextHolderFilter.class)
@@ -46,14 +48,22 @@ public class WebSecurityConfig {
                     .contentSecurityPolicy(
                         csp ->
                             csp.policyDirectives(
-                                "default-src 'self'; "
-                                    + "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://cdn.c360a.salesforce.com https://*.my.site.com https://*.salesforce.com https://*.salesforce-scrt.com; "
-                                    + "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://fonts.googleapis.com https://*.my.site.com https://*.salesforce.com; "
-                                    + "img-src 'self' data: blob: https:; "
-                                    + "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://*.my.site.com; "
-                                    + "frame-src 'self' https://*.my.site.com https://*.salesforce.com https://*.salesforce-scrt.com; "
-                                    + "connect-src 'self' https://blobatar.dev https://cdn.c360a.salesforce.com https://*.salesforce.com https://*.my.site.com https://*.salesforce-scrt.com https://*.tile.openstreetmap.org; "
-                                    + "frame-ancestors 'none';"))
+                                "default-src 'self'; script-src 'self' 'unsafe-inline'"
+                                    + " https://cdn.jsdelivr.net https://unpkg.com"
+                                    + " https://cdn.c360a.salesforce.com https://*.my.site.com"
+                                    + " https://*.salesforce.com https://*.salesforce-scrt.com;"
+                                    + " style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net"
+                                    + " https://unpkg.com https://fonts.googleapis.com"
+                                    + " https://*.my.site.com https://*.salesforce.com; img-src"
+                                    + " 'self' data: blob: https:; font-src 'self' data:"
+                                    + " https://fonts.gstatic.com https://cdn.jsdelivr.net"
+                                    + " https://*.my.site.com; frame-src 'self'"
+                                    + " https://*.my.site.com https://*.salesforce.com"
+                                    + " https://*.salesforce-scrt.com; connect-src 'self'"
+                                    + " https://blobatar.dev https://cdn.c360a.salesforce.com"
+                                    + " https://*.salesforce.com https://*.my.site.com"
+                                    + " https://*.salesforce-scrt.com"
+                                    + " https://*.tile.openstreetmap.org; frame-ancestors 'none';"))
                     .httpStrictTransportSecurity(
                         hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31536000))
                     .frameOptions(frame -> frame.deny())
@@ -108,7 +118,13 @@ public class WebSecurityConfig {
 
   @Bean
   public JwtDecoder jwtDecoder() {
-    SecretKey key = new SecretKeySpec(jwtSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    byte[] keyBytes =
+        jwtSecret != null ? jwtSecret.trim().getBytes(StandardCharsets.UTF_8) : new byte[0];
+    if (keyBytes.length < 32) {
+      throw new IllegalArgumentException(
+          "donatrack.jwt-secret debe poseer al menos 32 bytes (256 bits) para validación HS256");
+    }
+    SecretKey key = new SecretKeySpec(keyBytes, "HmacSHA256");
     return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
   }
 
