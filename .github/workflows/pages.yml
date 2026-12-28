@@ -1,27 +1,36 @@
 name: Deploy static frontend to Pages
 
+# Despliegue manual: el frontend productivo corre como app SSR (Thymeleaf) en https://donatrack.social
+# y donatrack-web/src/main/resources/static solo contiene assets estáticos (css/js/img) sin index.html.
 on:
-  push:
-    branches:
-      - main
-      - dev
+  workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
       - name: Copy static frontend
         run: |
-          mkdir public
+          mkdir -p public
           cp -R donatrack-web/src/main/resources/static/* public/
 
       - name: Upload artifact
@@ -30,4 +39,5 @@ jobs:
           path: public
 
       - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
