@@ -37,9 +37,9 @@ public class ApiRateLimitingFilter extends OncePerRequestFilter {
   private static final Logger log = LoggerFactory.getLogger(ApiRateLimitingFilter.class);
 
   private static final String ERROR_PAYLOAD =
-      "{\"status\":429,\"error\":\"RATE_LIMIT_EXCEEDED\","
-          + "\"message\":\"Demasiadas solicitudes a la API. Por favor, reintente en unos instantes.\","
-          + "\"mensaje\":\"Demasiadas solicitudes a la API. Por favor, reintente en unos instantes.\"}";
+      "{\"status\":429,\"error\":\"RATE_LIMIT_EXCEEDED\",\"message\":\"Demasiadas solicitudes a la"
+          + " API. Por favor, reintente en unos instantes.\",\"mensaje\":\"Demasiadas solicitudes a"
+          + " la API. Por favor, reintente en unos instantes.\"}";
 
   @Value("${donatrack.api.rate-limit.enabled:${API_RATE_LIMIT_ENABLED:true}}")
   private boolean enabled = true;
@@ -122,10 +122,7 @@ public class ApiRateLimitingFilter extends OncePerRequestFilter {
   private Bucket createNewBucket(int rpm) {
     int safeRpm = Math.max(1, rpm);
     Bandwidth limit =
-        Bandwidth.builder()
-            .capacity(safeRpm)
-            .refillGreedy(safeRpm, Duration.ofMinutes(1))
-            .build();
+        Bandwidth.builder().capacity(safeRpm).refillGreedy(safeRpm, Duration.ofMinutes(1)).build();
     return Bucket.builder().addLimit(limit).build();
   }
 
@@ -168,15 +165,73 @@ public class ApiRateLimitingFilter extends OncePerRequestFilter {
   }
 
   private String resolveClientIp(HttpServletRequest request) {
-    String xForwardedFor = request.getHeader("X-Forwarded-For");
-    if (xForwardedFor != null && !xForwardedFor.isBlank()) {
-      String firstIp = xForwardedFor.split(",")[0].trim();
-      if (!firstIp.isEmpty()) {
-        return firstIp;
+    String remoteAddr = sanitizeIpLiteral(request.getRemoteAddr());
+    if (isTrustedProxy(remoteAddr)) {
+      String xForwardedFor = request.getHeader("X-Forwarded-For");
+      if (xForwardedFor != null && !xForwardedFor.isBlank()) {
+        String[] parts = xForwardedFor.split(",");
+        String fallbackTrustedHop = null;
+        for (int i = parts.length - 1; i >= 0; i--) {
+          String candidate = sanitizeIpLiteral(parts[i]);
+          if (candidate == null) {
+            continue;
+          }
+          if (!isTrustedProxy(candidate)) {
+            return candidate;
+          }
+          if (fallbackTrustedHop == null) {
+            fallbackTrustedHop = candidate;
+          }
+        }
+        if (fallbackTrustedHop != null) {
+          return fallbackTrustedHop;
+        }
       }
     }
-    String remoteAddr = request.getRemoteAddr();
-    return (remoteAddr != null && !remoteAddr.isBlank()) ? remoteAddr : "unknown";
+    return remoteAddr != null ? remoteAddr : "unknown";
+  }
+
+  private static String sanitizeIpLiteral(String raw) {
+    if (raw == null) {
+      return null;
+    }
+    String trimmed = raw.trim();
+    if (trimmed.isEmpty() || trimmed.length() > 45) {
+      return null;
+    }
+    for (int i = 0; i < trimmed.length(); i++) {
+      char c = trimmed.charAt(i);
+      boolean hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+      if (!hex && c != '.' && c != ':') {
+        return null;
+      }
+    }
+    return trimmed;
+  }
+
+  private static boolean isTrustedProxy(String ip) {
+    if (ip == null) {
+      return false;
+    }
+    if (ip.equals("::1")
+        || ip.equals("0:0:0:0:0:0:0:1")
+        || ip.startsWith("127.")
+        || ip.startsWith("10.")
+        || ip.startsWith("192.168.")) {
+      return true;
+    }
+    if (ip.startsWith("172.")) {
+      int secondDot = ip.indexOf('.', 4);
+      if (secondDot > 4) {
+        try {
+          int secondOctet = Integer.parseInt(ip.substring(4, secondDot));
+          return secondOctet >= 16 && secondOctet <= 31;
+        } catch (NumberFormatException ignored) {
+          return false;
+        }
+      }
+    }
+    return false;
   }
 
   Cache<String, Bucket> getBucketCache() {

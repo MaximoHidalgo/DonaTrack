@@ -11,7 +11,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 class ApiRateLimitingConfigEdgeCasesTest {
 
   @Test
-  @DisplayName("Cambio de config RPM=0 o negativo en API/Auth sanea a 1 rpm y refleja header correcto")
+  @DisplayName(
+      "Cambio de config RPM=0 o negativo en API/Auth sanea a 1 rpm y refleja header correcto")
   void apiRateLimitConConfigInvalidaSaneaA1() throws Exception {
     ApiRateLimitingFilter filter = new ApiRateLimitingFilter(true, 0, -5, "secret-key");
     FilterChain passThrough = (req, res) -> ((MockHttpServletResponse) res).setStatus(200);
@@ -33,5 +34,10 @@ class ApiRateLimitingConfigEdgeCasesTest {
     filter.doFilter(authReq, a1, passThrough);
     assertEquals(200, a1.getStatus());
     assertEquals("1", a1.getHeader("X-Rate-Limit-Limit"));
+
+    MockHttpServletResponse a2 = new MockHttpServletResponse();
+    filter.doFilter(authReq, a2, passThrough);
+    assertEquals(429, a2.getStatus());
+    assertEquals("0", a2.getHeader("X-Rate-Limit-Remaining"));
   }
 }

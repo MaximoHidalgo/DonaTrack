@@ -20,7 +20,8 @@ class ApiRateLimitingFilterTest {
   private static final String INTERNAL_KEY = "clave-interna-m2m-super-segura-de-32-bytes";
 
   @Test
-  @DisplayName("API Rate Limit: Permite solicitudes dentro de la cuota y bloquea la N+1 con HTTP 429")
+  @DisplayName(
+      "API Rate Limit: Permite solicitudes dentro de la cuota y bloquea la N+1 con HTTP 429")
   void debeBloquearSolicitudExcedenteEnApiYGraphql() throws Exception {
     ApiRateLimitingFilter filter = new ApiRateLimitingFilter(true, 3, 2, INTERNAL_KEY);
     FilterChain chain = mock(FilterChain.class);
@@ -37,7 +38,8 @@ class ApiRateLimitingFilterTest {
       assertEquals(String.valueOf(3 - i), res.getHeader("X-Rate-Limit-Remaining"));
     }
 
-    verify(chain, times(3)).doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    verify(chain, times(3))
+        .doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
 
     MockHttpServletRequest blockedReq = new MockHttpServletRequest("POST", "/graphql");
     blockedReq.setRemoteAddr("190.10.20.30");
@@ -49,7 +51,8 @@ class ApiRateLimitingFilterTest {
     assertEquals("0", blockedRes.getHeader("X-Rate-Limit-Remaining"));
     assertNotNull(blockedRes.getHeader("Retry-After"));
     assertTrue(blockedRes.getContentAsString().contains("RATE_LIMIT_EXCEEDED"));
-    verify(chain, times(3)).doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    verify(chain, times(3))
+        .doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
   }
 
   @Test
@@ -94,7 +97,8 @@ class ApiRateLimitingFilterTest {
       assertNull(res.getHeader("X-Rate-Limit-Remaining"));
     }
 
-    verify(chain, times(5)).doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    verify(chain, times(5))
+        .doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
   }
 
   @Test
@@ -115,7 +119,8 @@ class ApiRateLimitingFilterTest {
     filter.doFilter(req2, res2, chain);
 
     assertEquals(429, res2.getStatus());
-    verify(chain, times(1)).doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    verify(chain, times(1))
+        .doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
   }
 
   @Test
@@ -166,7 +171,8 @@ class ApiRateLimitingFilterTest {
     }
 
     assertEquals(0, filter.getBucketCache().estimatedSize());
-    verify(chain, times(3)).doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    verify(chain, times(3))
+        .doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
   }
 
   @Test
@@ -191,7 +197,43 @@ class ApiRateLimitingFilterTest {
     filter.doFilter(reqIp2, resIp2, chain);
     assertEquals(200, resIp2.getStatus());
 
-    verify(chain, times(2)).doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    verify(chain, times(2))
+        .doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     verify(chain, never()).doFilter(reqIp1Blocked, resIp1Blocked);
+  }
+
+  @Test
+  @DisplayName(
+      "API Rate Limit: Impide evasión por spoofing de X-Forwarded-For directo o detrás de proxy")
+  void debeImpedirSpoofingDeXForwardedFor() throws Exception {
+    ApiRateLimitingFilter filter = new ApiRateLimitingFilter(true, 10, 1, INTERNAL_KEY);
+    FilterChain chain = mock(FilterChain.class);
+
+    // 1. Cliente externo directo intenta falsificar X-Forwarded-For rotativo
+    MockHttpServletRequest direct1 = new MockHttpServletRequest("POST", "/auth/register");
+    direct1.setRemoteAddr("185.99.88.77");
+    direct1.addHeader("X-Forwarded-For", "1.1.1.1");
+    filter.doFilter(direct1, new MockHttpServletResponse(), chain);
+
+    MockHttpServletRequest direct2 = new MockHttpServletRequest("POST", "/auth/register");
+    direct2.setRemoteAddr("185.99.88.77");
+    direct2.addHeader("X-Forwarded-For", "2.2.2.2");
+    MockHttpServletResponse resDirect2 = new MockHttpServletResponse();
+    filter.doFilter(direct2, resDirect2, chain);
+    assertEquals(429, resDirect2.getStatus());
+
+    // 2. Cliente detrás de Caddy (172.18.0.2) inyecta IP falsa a la izquierda; Caddy añade la real
+    // a la derecha
+    MockHttpServletRequest proxy1 = new MockHttpServletRequest("POST", "/auth/token/exchange");
+    proxy1.setRemoteAddr("172.18.0.2");
+    proxy1.addHeader("X-Forwarded-For", "9.9.9.9, 203.0.113.50");
+    filter.doFilter(proxy1, new MockHttpServletResponse(), chain);
+
+    MockHttpServletRequest proxy2 = new MockHttpServletRequest("POST", "/auth/token/exchange");
+    proxy2.setRemoteAddr("172.18.0.2");
+    proxy2.addHeader("X-Forwarded-For", "8.8.8.8, 203.0.113.50");
+    MockHttpServletResponse resProxy2 = new MockHttpServletResponse();
+    filter.doFilter(proxy2, resProxy2, chain);
+    assertEquals(429, resProxy2.getStatus());
   }
 }
