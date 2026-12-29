@@ -1,8 +1,10 @@
 name: Deploy static frontend to Pages
 
-# Despliegue manual: el frontend productivo corre como app SSR (Thymeleaf) en https://donatrack.social
-# y donatrack-web/src/main/resources/static solo contiene assets estáticos (css/js/img) sin index.html.
 on:
+  push:
+    branches:
+      - main
+      - dev
   workflow_dispatch:
 
 permissions:
@@ -27,11 +29,15 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
-      - name: Copy static frontend
+      - name: Build static Pages bundle
         run: |
           mkdir -p public
+          cp docs/pages/index.html public/index.html
           cp -R donatrack-web/src/main/resources/static/* public/
+          touch public/.nojekyll
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
