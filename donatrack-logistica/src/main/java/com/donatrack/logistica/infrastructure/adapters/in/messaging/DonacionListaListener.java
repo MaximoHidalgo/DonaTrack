@@ -28,10 +28,11 @@ public class DonacionListaListener {
       return;
     }
 
+    java.util.UUID idDonacion = mensaje.idDonacion();
     // 1. Mapeamos el DTO sucio de Rabbit a nuestro objeto puro de Dominio
     ItemPlanificacion item =
         new ItemPlanificacion(
-            mensaje.idDonacion(),
+            idDonacion,
             mensaje.peso(),
             mensaje.volumen(),
             new Direccion(
@@ -40,8 +41,6 @@ public class DonacionListaListener {
     // 2. Ejecutamos el caso de uso enviando al Port IN
     recepcionarDonacionListaPort.recepcionar(item);
 
-    log.info(
-        "✅ Ítem recepcionado y encolado para planificar a las 2 AM: {}",
-        item.getIdDonacionOriginal());
+    log.info("✅ Ítem recepcionado y encolado para planificar a las 2 AM: {}", idDonacion);
   }
 }

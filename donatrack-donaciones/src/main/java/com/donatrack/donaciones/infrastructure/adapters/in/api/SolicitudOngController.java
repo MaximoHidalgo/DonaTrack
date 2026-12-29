@@ -134,15 +134,16 @@ public class SolicitudOngController {
   @ApiResponse(responseCode = "404", description = "Solicitud no encontrada")
   @GetMapping("/{id}")
   public ResponseEntity<SolicitudOngDTO> obtenerPorId(@PathVariable String id) {
+    final UUID uuid;
     try {
-      UUID uuid = UUID.fromString(id);
-      return repository
-          .findById(uuid)
-          .map(entity -> ResponseEntity.ok(toDto(entity)))
-          .orElse(ResponseEntity.notFound().build());
+      uuid = UUID.fromString(id);
     } catch (IllegalArgumentException e) {
       return ResponseEntity.badRequest().build();
     }
+    return repository
+        .findById(uuid)
+        .map(entity -> ResponseEntity.ok(toDto(entity)))
+        .orElseGet(() -> ResponseEntity.notFound().build());
   }
 
   @Operation(summary = "Actualizar estado de una solicitud de ONG")
@@ -167,25 +168,27 @@ public class SolicitudOngController {
       }
     }
 
+    final UUID uuid;
     try {
-      UUID uuid = UUID.fromString(id);
-      String finalEstado = nuevoEstado;
-      UUID finalBeneficiarioIdOpt = beneficiarioIdOpt;
-      return repository
-          .findById(uuid)
-          .map(
-              entity -> {
-                entity.setEstado(finalEstado);
-                SolicitudOngEntity guardada = repository.save(entity);
-                if ("APROBADA".equalsIgnoreCase(finalEstado)) {
-                  asegurarBeneficiarioCreado(guardada, finalBeneficiarioIdOpt);
-                }
-                return ResponseEntity.ok(toDto(guardada));
-              })
-          .orElse(ResponseEntity.notFound().build());
+      uuid = UUID.fromString(id);
     } catch (IllegalArgumentException e) {
       return ResponseEntity.badRequest().build();
     }
+
+    String finalEstado = nuevoEstado;
+    UUID finalBeneficiarioIdOpt = beneficiarioIdOpt;
+    return repository
+        .findById(uuid)
+        .map(
+            entity -> {
+              entity.setEstado(finalEstado);
+              SolicitudOngEntity guardada = repository.save(entity);
+              if ("APROBADA".equalsIgnoreCase(finalEstado)) {
+                asegurarBeneficiarioCreado(guardada, finalBeneficiarioIdOpt);
+              }
+              return ResponseEntity.ok(toDto(guardada));
+            })
+        .orElseGet(() -> ResponseEntity.notFound().build());
   }
 
   private void asegurarBeneficiarioCreado(
