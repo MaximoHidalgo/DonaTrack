@@ -1086,7 +1086,6 @@ body.dt-login-body {
 
 /* ===== Header Icon Custom Override ===== */
 #headerIconContainer {
-  background-color: transparent !important;
   background: transparent !important;
 }
 #headerIconContainer svg {

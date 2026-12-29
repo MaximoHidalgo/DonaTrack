@@ -378,7 +378,7 @@
           </div>
         </div>
       </section>
-      <div id="backdrop-welcome-benef" class="slds-backdrop slds-backdrop_open" style="z-index: 10051; opacity: 0.6;" onclick="cerrarWelcomeBenefModal()"></div>
+      <div id="backdrop-welcome-benef" class="slds-backdrop slds-backdrop_open" style="z-index: 10051; opacity: 0.6;" onclick="cerrarWelcomeBenefModal()" onkeydown="if(event.key==='Escape'||event.key==='Enter'){cerrarWelcomeBenefModal();}"></div>
     </div>
 
   </div>
@@ -386,7 +386,8 @@
   <th:block id="page-scripts">
     <script th:inline="javascript">
       (function () {
-        var benefUser = (/*[[${nombreUsuario}]]*/ 'beneficiaria') || 'beneficiaria';
+        var benefUserRaw = /*[[${nombreUsuario}]]*/ '';
+        var benefUser = benefUserRaw || 'beneficiaria';
         var welcomeBenefKey = 'donatrack_welcome_benef_' + String(benefUser).toLowerCase();
 
         function ensureModalPortal() {

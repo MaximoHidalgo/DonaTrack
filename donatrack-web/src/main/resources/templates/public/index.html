@@ -176,7 +176,7 @@
 
             <!-- 5 Nodos / Hitos Alrededor de la Circunferencia -->
             <!-- 01: 0° -->
-            <div class="dial-node is-active" data-node="1" style="--angle: 0deg;" onclick="selectCircleStep(1)" role="button" tabindex="0" aria-label="Etapa 1: Donación">
+            <div class="dial-node is-active" data-node="1" style="--angle: 0deg;" onclick="selectCircleStep(1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCircleStep(1);}" role="button" tabindex="0" aria-label="Etapa 1: Donación">
               <div class="dial-node__dot">01</div>
               <div class="dial-node__label dial-node__label--top">
                 <strong>Donación</strong>
@@ -184,7 +184,7 @@
             </div>
 
             <!-- 02: 72° -->
-            <div class="dial-node" data-node="2" style="--angle: 72deg;" onclick="selectCircleStep(2)" role="button" tabindex="0" aria-label="Etapa 2: Recepción">
+            <div class="dial-node" data-node="2" style="--angle: 72deg;" onclick="selectCircleStep(2)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCircleStep(2);}" role="button" tabindex="0" aria-label="Etapa 2: Recepción">
               <div class="dial-node__dot">02</div>
               <div class="dial-node__label dial-node__label--right">
                 <strong>Recepción</strong>
@@ -192,7 +192,7 @@
             </div>
 
             <!-- 03: 144° -->
-            <div class="dial-node" data-node="3" style="--angle: 144deg;" onclick="selectCircleStep(3)" role="button" tabindex="0" aria-label="Etapa 3: Transporte">
+            <div class="dial-node" data-node="3" style="--angle: 144deg;" onclick="selectCircleStep(3)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCircleStep(3);}" role="button" tabindex="0" aria-label="Etapa 3: Transporte">
               <div class="dial-node__dot">03</div>
               <div class="dial-node__label dial-node__label--right">
                 <strong>Transporte</strong>
@@ -200,7 +200,7 @@
             </div>
 
             <!-- 04: 216° -->
-            <div class="dial-node" data-node="4" style="--angle: 216deg;" onclick="selectCircleStep(4)" role="button" tabindex="0" aria-label="Etapa 4: Entrega en ONG">
+            <div class="dial-node" data-node="4" style="--angle: 216deg;" onclick="selectCircleStep(4)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCircleStep(4);}" role="button" tabindex="0" aria-label="Etapa 4: Entrega en ONG">
               <div class="dial-node__dot">04</div>
               <div class="dial-node__label dial-node__label--left">
                 <strong>En ONG</strong>
@@ -208,7 +208,7 @@
             </div>
 
             <!-- 05: 288° -->
-            <div class="dial-node" data-node="5" style="--angle: 288deg;" onclick="selectCircleStep(5)" role="button" tabindex="0" aria-label="Etapa 5: Comprobante y Remito">
+            <div class="dial-node" data-node="5" style="--angle: 288deg;" onclick="selectCircleStep(5)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCircleStep(5);}" role="button" tabindex="0" aria-label="Etapa 5: Comprobante y Remito">
               <div class="dial-node__dot">05</div>
               <div class="dial-node__label dial-node__label--left">
                 <strong>Comprobante</strong>
@@ -775,7 +775,7 @@
 
     <!-- Modal Solicitud Verificación ONG -->
     <dialog class="modal" id="modal-solicitud-ong" aria-labelledby="modal-ong-title" hidden>
-      <div class="modal__backdrop" onclick="cerrarModalSolicitudOng()"></div>
+      <div class="modal__backdrop" onclick="cerrarModalSolicitudOng()" onkeydown="if(event.key==='Escape'||event.key==='Enter'){cerrarModalSolicitudOng();}"></div>
       <div class="modal__panel" style="max-width: 580px; width: 92%; max-height: 90vh; overflow-y: auto; background: var(--bg); color: var(--ink); border: 1px solid var(--line-2);">
         <button type="button" class="modal__close" aria-label="Cerrar" onclick="cerrarModalSolicitudOng()" style="color: var(--ink);">&times;</button>
         <div class="modal__body" style="padding: 2rem;">

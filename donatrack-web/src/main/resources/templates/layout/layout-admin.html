@@ -13,9 +13,10 @@
 
   <!-- SOLO SLDS OFICIAL. Aislamiento estricto: Cero CSS personalizado inventado. -->
   <link rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/@salesforce-ux/design-system@2.30.3/assets/styles/salesforce-lightning-design-system.min.css" />
+    href="https://cdn.jsdelivr.net/npm/@salesforce-ux/design-system@2.30.3/assets/styles/salesforce-lightning-design-system.min.css"
+    integrity="sha384-WL3Yvmgm8slAAVc+u0HExv+hnmRyWZZkMl2LXIDiVY0huLblpt2NCOT/5aV6ESH4" crossorigin="anonymous" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
   <link rel="stylesheet" th:href="@{/css/chatbot.css}" />
 
   <script>
@@ -461,7 +462,6 @@
     /* Navegación Vertical (Alto Contraste en Modo Oscuro) */
     [data-theme="dark"] #admin-nav,
     [data-theme="dark"] nav#admin-nav[style] {
-      background-color: #111827 !important;
       background: #111827 !important;
       border-right: 1px solid #1f2937 !important;
       color: #f1f5f9 !important;
@@ -481,7 +481,6 @@
     [data-theme="dark"] #admin-nav .slds-nav-vertical__action:hover,
     [data-theme="dark"] #admin-nav .dt-nav-group-toggle:hover,
     [data-theme="dark"] #admin-nav .slds-is-active .slds-nav-vertical__action {
-      background-color: #1e293b !important;
       background: #1e293b !important;
       color: #93c5fd !important;
     }
@@ -600,7 +599,6 @@
     }
 
     [data-theme="dark"] .slds-theme_shade {
-      background-color: #1e293b !important;
       background: #1e293b !important;
       color: #f1f5f9 !important;
       border-color: #334155 !important;
@@ -643,7 +641,6 @@
     }
 
     [data-theme="dark"] #leaflet-map-empty {
-      background-color: #1e293b !important;
       background: #1e293b !important;
       color: #f1f5f9 !important;
       border-color: #334155 !important;
@@ -672,7 +669,6 @@
     [data-theme="dark"] .slds-card__body,
     [data-theme="dark"] .slds-card__body_inner,
     [data-theme="dark"] .dt-profile-header-body {
-      background-color: #111827 !important;
       background: #111827 !important;
       color: inherit !important;
     }
@@ -688,7 +684,6 @@
     [data-theme="dark"] .directorio-ong-card,
     [data-theme="dark"] .donante-badge-item,
     [data-theme="dark"] .entrega-card-col .slds-box {
-      background-color: #1e293b !important;
       background: #1e293b !important;
       border-color: #334155 !important;
       color: #f3f4f6 !important;
@@ -744,7 +739,6 @@
     [data-theme="dark"] [style*="background: #f3f4f6"],
     [data-theme="dark"] [style*="background:#f3f4f6"],
     [data-theme="dark"] [style*="rgb(243, 244, 246)"] {
-      background-color: #1e293b !important;
       background: #1e293b !important;
       border-color: #334155 !important;
       color: #f3f4f6 !important;
@@ -752,13 +746,11 @@
 
     [data-theme="dark"] [style*="rgba(248, 250, 252"],
     [data-theme="dark"] [style*="rgba(255, 255, 255"] {
-      background-color: rgba(15, 23, 42, 0.88) !important;
       background: rgba(15, 23, 42, 0.88) !important;
     }
 
     /* Reafirmar #admin-nav tras reglas genéricas [style*="background-color: #ffffff"] */
     [data-theme="dark"] #admin-nav {
-      background-color: #111827 !important;
       background: #111827 !important;
       border-right: 1px solid #1f2937 !important;
     }
@@ -775,7 +767,6 @@
     [data-theme="dark"] [style*="background: #fdf8e2"],
     [data-theme="dark"] [style*="background:#fdf8e2"],
     [data-theme="dark"] [style*="rgb(253, 248, 226)"] {
-      background-color: #422006 !important;
       background: #422006 !important;
       border-color: #a16207 !important;
       color: #fef08a !important;
@@ -792,7 +783,6 @@
     [data-theme="dark"] [style*="rgb(240, 253, 244)"],
     [data-theme="dark"] [style*="background: #e6f4ea"],
     [data-theme="dark"] [style*="background: #e6f6ef"] {
-      background-color: #052e16 !important;
       background: #052e16 !important;
       border-color: #166534 !important;
       color: #86efac !important;
@@ -811,7 +801,6 @@
     [data-theme="dark"] [style*="background:#f0f9ff"],
     [data-theme="dark"] [style*="rgb(240, 249, 255)"],
     [data-theme="dark"] [style*="background: #e8f1fb"] {
-      background-color: #172554 !important;
       background: #172554 !important;
       border-color: #1d4ed8 !important;
       color: #bfdbfe !important;
@@ -825,7 +814,6 @@
     [data-theme="dark"] [style*="rgb(254, 242, 242)"],
     [data-theme="dark"] [style*="background: #fff5f5"],
     [data-theme="dark"] [style*="background: #fce8e6"] {
-      background-color: #450a0a !important;
       background: #450a0a !important;
       border-color: #991b1b !important;
       color: #fecaca !important;
@@ -835,7 +823,6 @@
     [data-theme="dark"] [style*="background:#ffedd5"],
     [data-theme="dark"] [style*="rgb(255, 237, 213)"],
     [data-theme="dark"] [style*="background: #fdece2"] {
-      background-color: #431407 !important;
       background: #431407 !important;
       border-color: #9a3412 !important;
       color: #fed7aa !important;
@@ -925,7 +912,6 @@
     }
     [data-theme="dark"] .dt-algorithm-card,
     [data-theme="dark"] .dt-algorithm-card_hybrid {
-      background-color: #1e293b !important;
       background: #1e293b !important;
       border-color: #334155 !important;
       color: #f3f4f6 !important;
@@ -960,7 +946,6 @@
     [data-theme="dark"] .dt-impact-metric-card,
     [data-theme="dark"] .dt-empty-state-box,
     [data-theme="dark"] .dt-mision-item-card {
-      background-color: #1e293b !important;
       background: #1e293b !important;
       border-color: #334155 !important;
       color: #f3f4f6 !important;
@@ -985,7 +970,6 @@
       border-radius: 8px;
     }
     [data-theme="dark"] .dt-recognition-box {
-      background-color: rgba(245, 158, 11, 0.12) !important;
       background: rgba(245, 158, 11, 0.12) !important;
       border: 1px solid #78350f !important;
     }
@@ -1013,7 +997,6 @@
     [data-theme="dark"] .dt-portal-tabs,
     [data-theme="dark"] .slds-tabs_default__nav,
     [data-theme="dark"] .slds-tabs_scoped__nav {
-      background-color: #111827 !important;
       background: #111827 !important;
       border-color: #1f2937 !important;
     }
@@ -1036,7 +1019,6 @@
     /* Tablas completas y filas alternadas (Striped) en Modo Oscuro */
     [data-theme="dark"] .slds-table,
     [data-theme="dark"] table.slds-table {
-      background-color: #0f172a !important;
       background: #0f172a !important;
       color: #f8fafc !important;
       border-color: #1e293b !important;
@@ -1046,7 +1028,6 @@
     [data-theme="dark"] .slds-table thead tr,
     [data-theme="dark"] table.slds-table thead tr,
     [data-theme="dark"] table.slds-table thead th {
-      background-color: #1e293b !important;
       background: #1e293b !important;
       color: #93c5fd !important;
       border-bottom: 2px solid #334155 !important;
@@ -1066,7 +1047,6 @@
     [data-theme="dark"] .slds-table_striped tbody tr:nth-of-type(odd) > th,
     [data-theme="dark"] .slds-table_striped tbody tr:nth-of-type(odd) td,
     [data-theme="dark"] .slds-table_striped tbody tr:nth-of-type(odd) th {
-      background-color: #0f172a !important;
       background: #0f172a !important;
       color: #f8fafc !important;
       border-bottom: 1px solid #1e293b !important;
@@ -1079,7 +1059,6 @@
     [data-theme="dark"] .slds-table_striped tbody tr:nth-of-type(even) > th,
     [data-theme="dark"] .slds-table_striped tbody tr:nth-of-type(even) td,
     [data-theme="dark"] .slds-table_striped tbody tr:nth-of-type(even) th {
-      background-color: #162238 !important;
       background: #162238 !important;
       color: #f8fafc !important;
       border-bottom: 1px solid #1e293b !important;
@@ -1092,7 +1071,6 @@
     [data-theme="dark"] .slds-table tbody tr.slds-is-hovered,
     [data-theme="dark"] .slds-table tbody tr.slds-is-hovered > td,
     [data-theme="dark"] .slds-table tbody tr.slds-is-hovered > th {
-      background-color: #1e293b !important;
       background: #1e293b !important;
     }
 
@@ -1213,7 +1191,6 @@
     [data-theme="dark"] a.slds-button_neutral,
     [data-theme="dark"] .slds-button_icon-border,
     [data-theme="dark"] .slds-button_icon-border-filled {
-      background-color: #1e293b !important;
       background: #1e293b !important;
       border: 1px solid #475569 !important;
       color: #f8fafc !important;
@@ -1227,7 +1204,6 @@
     [data-theme="dark"] a.slds-button_neutral:focus,
     [data-theme="dark"] .slds-button_icon-border:hover,
     [data-theme="dark"] .slds-button_icon-border-filled:hover {
-      background-color: #334155 !important;
       background: #334155 !important;
       border-color: #64748b !important;
       color: #ffffff !important;
@@ -1240,7 +1216,6 @@
     /* Botones destructivos de tabla en modo oscuro */
     [data-theme="dark"] .slds-button_text-destructive,
     [data-theme="dark"] button.slds-button_text-destructive {
-      background-color: transparent !important;
       background: transparent !important;
       color: #f87171 !important;
       border: 1px solid #7f1d1d !important;
@@ -1252,7 +1227,6 @@
 
     [data-theme="dark"] .slds-button_text-destructive:hover,
     [data-theme="dark"] button.slds-button_text-destructive:hover {
-      background-color: rgba(239, 68, 68, 0.2) !important;
       background: rgba(239, 68, 68, 0.2) !important;
       border-color: #ef4444 !important;
       color: #fca5a5 !important;
@@ -1262,7 +1236,6 @@
     [data-theme="dark"] .slds-button_outline-brand,
     [data-theme="dark"] button.slds-button_outline-brand,
     [data-theme="dark"] a.slds-button_outline-brand {
-      background-color: transparent !important;
       background: transparent !important;
       border: 1px solid #3b82f6 !important;
       border-color: #3b82f6 !important;
@@ -1275,7 +1248,6 @@
     [data-theme="dark"] .slds-button_outline-brand:focus,
     [data-theme="dark"] button.slds-button_outline-brand:focus,
     [data-theme="dark"] a.slds-button_outline-brand:focus {
-      background-color: rgba(59, 130, 246, 0.15) !important;
       background: rgba(59, 130, 246, 0.15) !important;
       border-color: #60a5fa !important;
       color: #93c5fd !important;
@@ -1439,7 +1411,6 @@
     [data-theme="dark"] #main-content-slot [style*="background:#ffffff"],
     [data-theme="dark"] #main-content-slot [style*="background: #f8fafc"],
     [data-theme="dark"] #main-content-slot [style*="background:#f8fafc"] {
-      background-color: #1e293b !important;
       background: #1e293b !important;
       border-color: #334155 !important;
     }
@@ -1678,7 +1649,6 @@
         position-area: block-start span-inline-end;
         position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
         margin-block-end: 10px;
-        container-type: anchored;
       }
     }
 

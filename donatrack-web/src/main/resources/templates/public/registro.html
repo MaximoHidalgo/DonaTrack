@@ -222,7 +222,7 @@
 
         <!-- Selector de Perfil / Tipo de Cuenta (UX-03) -->
         <div class="account-type-grid" role="radiogroup" aria-label="Tipo de Cuenta">
-          <label class="account-type-card is-selected" id="card-rol-donante" onclick="seleccionarRol('DONANTE')">
+          <label class="account-type-card is-selected" id="card-rol-donante" onclick="seleccionarRol('DONANTE')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();seleccionarRol('DONANTE');}">
             <div class="account-type-header">
               <input type="radio" name="rolSelector" value="DONANTE" checked style="accent-color: #0176d3;" />
               <span>Quiero Donar</span>
@@ -232,7 +232,7 @@
             </div>
           </label>
 
-          <label class="account-type-card" id="card-rol-ong" onclick="seleccionarRol('BENEFICIARIA')">
+          <label class="account-type-card" id="card-rol-ong" onclick="seleccionarRol('BENEFICIARIA')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();seleccionarRol('BENEFICIARIA');}">
             <div class="account-type-header">
               <input type="radio" name="rolSelector" value="BENEFICIARIA" style="accent-color: #0176d3;" />
               <span>Organización / ONG</span>

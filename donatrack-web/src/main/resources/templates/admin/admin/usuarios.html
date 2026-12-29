@@ -287,7 +287,7 @@
           </footer>
         </div>
       </section>
-      <div class="slds-backdrop slds-backdrop_open" onclick="cerrarModalSeguridad()" style="z-index: 10000; background: rgba(0,0,0,0.5);"></div>
+      <div class="slds-backdrop slds-backdrop_open" onclick="cerrarModalSeguridad()" onkeydown="if(event.key==='Escape'||event.key==='Enter'){cerrarModalSeguridad();}" style="z-index: 10000; background: rgba(0,0,0,0.5);"></div>
     </div>
 
   </div>

@@ -1085,7 +1085,7 @@
           </div>
         </div>
       </section>
-      <div class="slds-backdrop slds-backdrop_open" style="z-index: 10000; background: rgba(0,0,0,0.5);" onclick="cerrarPerfilModal()"></div>
+      <div class="slds-backdrop slds-backdrop_open" style="z-index: 10000; background: rgba(0,0,0,0.5);" onclick="cerrarPerfilModal()" onkeydown="if(event.key==='Escape'||event.key==='Enter'){cerrarPerfilModal();}"></div>
     </div>
 
     <!-- ==================== MODAL DE BIENVENIDA ESTILO SALESFORCE WELCOME MAT ==================== -->
@@ -1219,7 +1219,7 @@
           </div>
         </div>
       </section>
-      <div class="slds-backdrop slds-backdrop_open" style="z-index: 10051; opacity: 0.6;" onclick="cerrarWelcomeModal()"></div>
+      <div class="slds-backdrop slds-backdrop_open" style="z-index: 10051; opacity: 0.6;" onclick="cerrarWelcomeModal()" onkeydown="if(event.key==='Escape'||event.key==='Enter'){cerrarWelcomeModal();}"></div>
     </div>
 
   </div>
@@ -1228,14 +1228,15 @@
   <th:block id="page-scripts">
     <!-- Leaflet JS oficial para Mapa de Camiones Donante -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
     <script th:src="@{/js/donante-mapa.js}"></script>
 
     <script th:inline="javascript">
       // ========================================================
       // 1. GESTIÓN DE MODALES (PERFIL & ROADMAP DE BIENVENIDA)
       // ========================================================
-      const donanteWelcomeUser = (/*[[${nombreUsuario}]]*/ 'donante') || 'donante';
+      const donanteWelcomeUserRaw = /*[[${nombreUsuario}]]*/ '';
+      const donanteWelcomeUser = donanteWelcomeUserRaw || 'donante';
       const welcomeUserKey = 'donatrack_welcome_donante_' + String(donanteWelcomeUser).toLowerCase();
 
       window.abrirPerfilModal = function () {
