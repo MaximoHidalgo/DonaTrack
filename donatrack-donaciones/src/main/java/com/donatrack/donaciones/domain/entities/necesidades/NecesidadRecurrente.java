@@ -35,7 +35,7 @@ public class NecesidadRecurrente extends Necesidad {
 
     // Inicializar el período actual
     LocalDate inicio = LocalDate.now();
-    LocalDate fin = inicio.plusDays(tipoPeriodo.getDias() - 1);
+    LocalDate fin = inicio.plusDays((long) tipoPeriodo.getDias() - 1L);
     this.periodoActual = new PeriodoNecesidad(inicio, fin);
   }
 
@@ -46,7 +46,7 @@ public class NecesidadRecurrente extends Necesidad {
     this.historialPeriodos.add(this.periodoActual);
 
     LocalDate nuevoInicio = this.periodoActual.getFechaFin().plusDays(1);
-    LocalDate nuevoFin = nuevoInicio.plusDays(this.tipoPeriodo.getDias() - 1);
+    LocalDate nuevoFin = nuevoInicio.plusDays((long) this.tipoPeriodo.getDias() - 1L);
     this.periodoActual = new PeriodoNecesidad(nuevoInicio, nuevoFin);
     return this.periodoActual;
   }

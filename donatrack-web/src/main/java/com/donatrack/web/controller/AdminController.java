@@ -528,7 +528,8 @@ public class AdminController {
     String patenteNorm =
         com.donatrack.web.util.InputFormatUtils.normalizarPatente(
             nuevoCamion != null ? nuevoCamion.patente() : null);
-    if (!com.donatrack.web.util.InputFormatUtils.esPatenteArgentinaValida(patenteNorm)) {
+    if (nuevoCamion == null
+        || !com.donatrack.web.util.InputFormatUtils.esPatenteArgentinaValida(patenteNorm)) {
       redirectAttributes.addFlashAttribute(
           "flashError",
           "Patente inválida. Formato admitido: AAA123 o AA123BB.");

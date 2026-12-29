@@ -67,6 +67,9 @@ public class PersonaController {
   @PostMapping
   public ResponseEntity<PersonaDTO> crearPersona(@RequestBody PersonaDTO personaDto) {
     Persona persona = PersonaDtoMapper.toDomain(personaDto);
+    if (persona == null) {
+      return ResponseEntity.badRequest().build();
+    }
     if (persona.getRoles().isEmpty()) {
       com.donatrack.donaciones.domain.entities.roles.Donante rolDonante =
           new com.donatrack.donaciones.domain.entities.roles.Donante();

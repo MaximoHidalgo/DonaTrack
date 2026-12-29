@@ -54,9 +54,7 @@ public class SupabaseS3StorageAdapter implements StoragePort {
     if (s3Client == null) {
       if (bytes.length <= 2_000_000) {
         log.info(
-            "Entorno local detectado (S3 deshabilitado). Codificando foto validada ({}) en data URI base64 ({} bytes).",
-            mime,
-            bytes.length);
+            "Entorno local detectado (S3 deshabilitado). Codificando foto validada en data URI base64.");
         return "data:" + mime + ";base64," + java.util.Base64.getEncoder().encodeToString(bytes);
       }
       log.info(

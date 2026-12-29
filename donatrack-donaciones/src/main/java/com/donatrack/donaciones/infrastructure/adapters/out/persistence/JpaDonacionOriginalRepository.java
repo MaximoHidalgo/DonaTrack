@@ -81,7 +81,13 @@ public class JpaDonacionOriginalRepository implements DonacionOriginalRepository
   @Override
   @Transactional
   public void guardar(DonacionOriginal donacionOriginal) {
+    if (donacionOriginal == null) {
+      return;
+    }
     DonacionOriginalEntity entity = DonacionOriginalMapper.toEntity(donacionOriginal);
+    if (entity == null) {
+      return;
+    }
 
     // Asignar donante con referencia manejada por Hibernate (evita entidad detached)
     if (donacionOriginal.getDonante() != null && donacionOriginal.getDonante().getId() != null) {

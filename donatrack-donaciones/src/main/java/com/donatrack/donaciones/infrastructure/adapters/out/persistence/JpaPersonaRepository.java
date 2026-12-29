@@ -50,7 +50,10 @@ public class JpaPersonaRepository implements PersonaRepository {
       }
       entityManager.persist(entity);
     } else {
-      entityManager.merge(entity);
+      PersonaEntity merged = entityManager.merge(entity);
+      if (merged != null && persona.getId() == null) {
+        persona.setId(merged.getId());
+      }
     }
   }
 

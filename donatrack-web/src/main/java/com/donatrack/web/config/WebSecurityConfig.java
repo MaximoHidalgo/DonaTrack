@@ -32,6 +32,7 @@ public class WebSecurityConfig {
   private String jwtSecret;
 
   @Bean
+  @SuppressWarnings("java:S3330") // Double-Submit Cookie CSRF requiere lectura JS de XSRF-TOKEN
   public SecurityFilterChain filterChain(
       HttpSecurity http, WebObservabilityMdcFilter webObservabilityMdcFilter) throws Exception {
     CookieCsrfTokenRepository csrfRepo = CookieCsrfTokenRepository.withHttpOnlyFalse();

@@ -23,6 +23,10 @@ public class DonacionListaListener {
   // (declarando la cola si no existe)
   @RabbitListener(queuesToDeclare = @Queue("donaciones_listas_queue"))
   public void procesarMensaje(MensajeDonacionListaDTO mensaje) {
+    if (mensaje == null) {
+      log.warn("Mensaje de donación lista nulo; se omite procesamiento.");
+      return;
+    }
 
     // 1. Mapeamos el DTO sucio de Rabbit a nuestro objeto puro de Dominio
     ItemPlanificacion item =

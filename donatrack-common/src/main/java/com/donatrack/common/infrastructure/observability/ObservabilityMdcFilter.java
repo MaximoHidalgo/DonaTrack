@@ -94,14 +94,14 @@ public class ObservabilityMdcFilter extends OncePerRequestFilter {
     } catch (Throwable ignored) {
     }
 
-    if (request.getHeader("X-Service-Key") != null) {
+    if (request != null && request.getHeader("X-Service-Key") != null) {
       return "internal-service";
     }
     return "anonymous";
   }
 
   private String resolverSesion(HttpServletRequest request) {
-    HttpSession session = request.getSession(false);
+    HttpSession session = request != null ? request.getSession(false) : null;
     if (session != null && session.getId() != null) {
       String id = session.getId();
       return id.length() > 8 ? id.substring(0, 8) : id;

@@ -102,6 +102,7 @@ public class SecurityConfig {
   }
 
   @Bean
+  @SuppressWarnings("java:S4502") // API REST stateless protegida por JWT HS256 y X-Service-Key
   public SecurityFilterChain securityFilterChain(
       HttpSecurity http,
       UsuarioRepository usuarioRepository,

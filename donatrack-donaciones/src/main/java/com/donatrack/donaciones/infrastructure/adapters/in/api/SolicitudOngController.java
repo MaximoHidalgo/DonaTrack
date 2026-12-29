@@ -141,7 +141,7 @@ public class SolicitudOngController {
           .map(entity -> ResponseEntity.ok(toDto(entity)))
           .orElse(ResponseEntity.notFound().build());
     } catch (IllegalArgumentException e) {
-      return ResponseEntity.notFound().build();
+      return ResponseEntity.badRequest().build();
     }
   }
 
@@ -184,7 +184,7 @@ public class SolicitudOngController {
               })
           .orElse(ResponseEntity.notFound().build());
     } catch (IllegalArgumentException e) {
-      return ResponseEntity.notFound().build();
+      return ResponseEntity.badRequest().build();
     }
   }
 

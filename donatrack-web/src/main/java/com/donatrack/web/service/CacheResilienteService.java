@@ -51,6 +51,10 @@ public class CacheResilienteService {
         ultimaActualizacionRutas.set(ahora);
         return freshRutas;
       }
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      log.warn(
+          "Consulta a logística interrumpida: {}. Aplicando fallback de caché.", e.getMessage());
     } catch (Exception e) {
       log.warn(
           "Timeout o error (<2s) al consultar logistica (posible cold start Render): {}. Aplicando fallback de caché.",

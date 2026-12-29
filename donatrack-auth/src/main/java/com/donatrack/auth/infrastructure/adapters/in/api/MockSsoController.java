@@ -43,10 +43,11 @@ public class MockSsoController {
   @GetMapping("/oauth2/authorization/{provider}")
   public void mockOAuth2Redirect(
       @PathVariable("provider") String provider, HttpServletResponse response) throws IOException {
-    MockIdentity identity = resolveMockIdentity(provider, null, null);
+    String provUpper =
+        provider != null && !provider.isBlank() ? provider.trim().toUpperCase() : "GOOGLE";
+    MockIdentity identity = resolveMockIdentity(provUpper, null, null);
     Usuario usuario =
-        authService.obtenerOCrearUsuarioSocial(
-            identity.email(), identity.nombre(), provider.toUpperCase());
+        authService.obtenerOCrearUsuarioSocial(identity.email(), identity.nombre(), provUpper);
     String code = authService.generarCodigoIntercambio(usuario);
     response.sendRedirect(webUrl + "/auth/callback?code=" + code);
   }
@@ -56,10 +57,11 @@ public class MockSsoController {
       @RequestParam("provider") String provider,
       @RequestParam(value = "email", required = false) String emailParam,
       @RequestParam(value = "nombre", required = false) String nombreParam) {
-    MockIdentity identity = resolveMockIdentity(provider, emailParam, nombreParam);
+    String provUpper =
+        provider != null && !provider.isBlank() ? provider.trim().toUpperCase() : "GOOGLE";
+    MockIdentity identity = resolveMockIdentity(provUpper, emailParam, nombreParam);
     Usuario usuario =
-        authService.obtenerOCrearUsuarioSocial(
-            identity.email(), identity.nombre(), provider.toUpperCase());
+        authService.obtenerOCrearUsuarioSocial(identity.email(), identity.nombre(), provUpper);
     String code = authService.generarCodigoIntercambio(usuario);
     return ResponseEntity.ok(Map.of("code", code));
   }

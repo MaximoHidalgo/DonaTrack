@@ -1266,6 +1266,7 @@ public class PublicController {
 
   @PostMapping("/api/public/chatbot")
   @ResponseBody
+  @SuppressWarnings("java:S6863") // Degradación elegante HTTP 200 con mensaje de respaldo si n8n no responde
   public ResponseEntity<Map<String, Object>> proxyChatbot(
       @RequestBody(required = false) Map<String, Object> payload,
       org.springframework.security.core.Authentication authentication,
